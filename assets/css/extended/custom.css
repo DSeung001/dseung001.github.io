@@ -1186,6 +1186,56 @@ body.dark .series-timeline__draft {
     white-space: nowrap;
 }
 
+/* 서버 사양처럼 짧은 키-값 표. 글꼴은 본문과 같고, 행 구분선은 표 너비 끝까지 잇는다. */
+.spec-table-wrap {
+    overflow-x: auto;
+    margin-bottom: var(--content-gap);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.post-content table.spec-table {
+    display: table;
+    width: 100%;
+    margin-bottom: 0;
+    border: none;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.post-content table.spec-table th,
+.post-content table.spec-table:not(.highlighttable) td {
+    display: table-cell;
+    min-width: 0;
+    padding: 14px 18px;
+    font: inherit;
+    line-height: inherit;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.post-content table.spec-table tr:last-child th,
+.post-content table.spec-table tr:last-child td {
+    border-bottom: none;
+}
+
+.post-content table.spec-table th[scope="row"] {
+    width: 1%;
+    background: var(--code-bg);
+    color: var(--secondary);
+    font-weight: inherit;
+    text-align: start;
+    white-space: nowrap;
+}
+
+.post-content table.spec-table:not(.highlighttable) td {
+    width: auto;
+    color: inherit;
+}
+
 .bench-table-wrap {
     overflow-x: auto;
     margin-bottom: var(--content-gap);

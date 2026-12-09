@@ -1,0 +1,19 @@
+{{- $raw := .Inner | strings.TrimSpace | replace "\r\n" "\n" -}}
+{{- if not $raw }}{{ errorf "spec-table: 항목이 없습니다 (%s)" .Position }}{{ end -}}
+<div class="spec-table-wrap">
+<table class="spec-table">
+<tbody>
+{{- range split $raw "\n" -}}
+  {{- $line := strings.TrimSpace . -}}
+  {{- if $line -}}
+    {{- $parts := split $line "|" -}}
+    {{- if lt (len $parts) 2 }}{{ errorf "spec-table: '항목 | 값' 형식이 아닙니다: %q (%s)" $line $.Position }}{{ end -}}
+    {{- $label := index $parts 0 | strings.TrimSpace -}}
+    {{- $value := delimit (after 1 $parts) "|" | strings.TrimSpace -}}
+    {{- $html := printf "%s" ($value | markdownify) | replaceRE `(?s)^\s*<p>|</p>\s*$` "" | strings.TrimSpace -}}
+    <tr><th scope="row">{{ $label }}</th><td>{{ $html | safeHTML }}</td></tr>
+  {{- end -}}
+{{- end -}}
+</tbody>
+</table>
+</div>

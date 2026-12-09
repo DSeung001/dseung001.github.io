@@ -75,14 +75,7 @@ Amazon Q는 위 목록 요소들을 하나하나 스택 파일을 생성해 줬�
 
 ### 3. 디자인 외주
 라프텔 서비스의 푸밍이나 당근 모임 서비스의 고양이 캐릭터처럼 사이트 자체의 캐릭터를 만들고 그걸 통해 기본 프로필 사진과 이모티콘 기능을 넣고 싶었습니다.
-<span class="content-image-wrap is-sized">
-  <button type="button" class="content-image-expand" aria-label="이미지 확대" title="확대">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-    </svg>
-  </button>
-  <img src="./image/laftel-puming.webp" alt="라프텔 마스코트 푸밍이" style="width: 220px; max-width: 100%; height: auto;">
-</span>
+{{< sized-image src="./image/laftel-puming.webp" alt="라프텔 마스코트 푸밍이" width="220" >}}
 그래서 디자이너 오픈 채팅이나 서브컬처 모임, 아는 지인들에게 외주 의뢰를 넣어 봤습니다.<br/>
 금방 구해질 줄 알았는데 생각보다 구하는 게 어렵더군요. 아직 구한 지 일주일 정도밖에 지나지 않았으니 좀 더 기다려 봐야겠습니다.
 
@@ -110,14 +103,7 @@ Amazon Q는 위 목록 요소들을 하나하나 스택 파일을 생성해 줬�
 
 그리고 3일 전에 올린 글이 조회수 100을 넘는 것처럼 점차 속도가 붙는 거 같아서 한편으로 안심이 되네요.
 
-<span class="content-image-wrap is-sized">
-  <button type="button" class="content-image-expand" aria-label="이미지 확대" title="확대">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-    </svg>
-  </button>
-  <img src="./image/x-post-123-views.webp" alt="조회수 123이 표시된 피규가토 X 게시물" style="width: 480px; max-width: 100%; height: auto;">
-</span>
+{{< sized-image src="./image/x-post-123-views.webp" alt="조회수 123이 표시된 피규가토 X 게시물" width="480" >}}
 
 ### 진행 방향
 앞으로는 바벨모 서비스를 통해 신규 피규어를 3D로 보여주게 해서 꾸준한 트래픽 유도를 조성하려 합니다.<br/>
@@ -126,14 +112,7 @@ Amazon Q는 위 목록 요소들을 하나하나 스택 파일을 생성해 줬�
 하지만 너무 이런 식의 글만 올리면 사이트 홍보성이 짙어지니 정보성 글도 꾸준히 유지해야겠습니다.<br/>
 점차 확장해 나가는 게 재밌네요.
 
-<span class="content-image-wrap is-sized">
-  <button type="button" class="content-image-expand" aria-label="이미지 확대" title="확대">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-    </svg>
-  </button>
-  <img src="./image/x-3d-figure-display.webp" alt="품절 제품을 3D 장식장으로 올린 피규가토 X 게시물" style="width: 480px; max-width: 100%; height: auto;">
-</span>
+{{< sized-image src="./image/x-3d-figure-display.webp" alt="품절 제품을 3D 장식장으로 올린 피규가토 X 게시물" width="480" >}}
 
 ## 서비스 종료
 이 글에서 소개했던 3D 컬렉션 Bavelmo 서비스 임시 중지를 했습니다.<br/>
