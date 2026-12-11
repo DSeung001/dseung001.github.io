@@ -22,12 +22,6 @@
     color: var(--primary);
 }
 
-.resume-page-nav {
-    display: flex;
-    gap: 0.75rem;
-}
-
-.resume-page-nav a,
 .resume-doc__actions a,
 .resume-doc__frame a,
 .resume-doc__expand {
@@ -36,7 +30,6 @@
     text-underline-offset: 2px;
 }
 
-.resume-page-nav a:hover,
 .resume-doc__actions a:hover,
 .resume-doc__frame a:hover,
 .resume-doc__expand:hover {
@@ -55,12 +48,14 @@
 
 .resume-page-contact {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 1.15rem;
+    font-weight: 700;
     color: var(--primary);
 }
 
 .resume-page-contact a {
     color: var(--primary);
+    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 2px;
 }
