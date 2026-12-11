@@ -1,27 +1,137 @@
 {{- define "main" }}
+{{- $resumePDF := "files/지승렬_이력서.pdf" | relURL }}
+{{- $careerPDF := "files/지승렬_경력기술서.pdf" | relURL }}
 <article class="resume-page-shell">
   <div class="resume-page-topbar">
+    <h1 class="resume-page-title">{{ .Title }}</h1>
+    <nav class="resume-page-nav" aria-label="문서 바로가기">
+      <a href="#resume-doc">이력서</a>
+      <a href="#career-doc">경력기술서</a>
+    </nav>
+    <p class="resume-page-contact">Contact: <a href="mailto:seungryeol156@gmail.com">seungryeol156@gmail.com</a></p>
     <div class="resume-page-views post-meta">
       {{- partial "page_views_meta.html" . -}}
     </div>
-    <button type="button" class="resume-print-btn" onclick="window.print()" aria-label="인쇄">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-      <span>인쇄</span>
-    </button>
   </div>
-  {{ .Content }}
+
+  <section id="resume-doc" class="resume-doc">
+    <div class="resume-doc__head">
+      <h2 class="resume-doc__title">이력서</h2>
+      <div class="resume-doc__actions">
+        <button type="button" class="resume-doc__expand" data-resume-pdf-expand data-pdf="{{ $resumePDF }}" data-pdf-title="이력서">전체보기</button>
+        <a href="{{ $resumePDF }}" target="_blank" rel="noopener">새 탭에서 열기</a>
+        <a href="{{ $resumePDF }}" download="지승렬_이력서.pdf">다운로드</a>
+      </div>
+    </div>
+    <object class="resume-doc__frame" data="{{ $resumePDF }}" type="application/pdf" aria-label="이력서 PDF">
+      <p>이 브라우저에서는 PDF를 페이지 안에 표시하지 못합니다. <a href="{{ $resumePDF }}" target="_blank" rel="noopener">이력서 PDF 열기</a></p>
+    </object>
+  </section>
+
+  <section id="career-doc" class="resume-doc">
+    <div class="resume-doc__head">
+      <h2 class="resume-doc__title">경력기술서</h2>
+      <div class="resume-doc__actions">
+        <button type="button" class="resume-doc__expand" data-resume-pdf-expand data-pdf="{{ $careerPDF }}" data-pdf-title="경력기술서">전체보기</button>
+        <a href="{{ $careerPDF }}" target="_blank" rel="noopener">새 탭에서 열기</a>
+        <a href="{{ $careerPDF }}" download="지승렬_경력기술서.pdf">다운로드</a>
+      </div>
+    </div>
+    <object class="resume-doc__frame" data="{{ $careerPDF }}" type="application/pdf" aria-label="경력기술서 PDF">
+      <p>이 브라우저에서는 PDF를 페이지 안에 표시하지 못합니다. <a href="{{ $careerPDF }}" target="_blank" rel="noopener">경력기술서 PDF 열기</a></p>
+    </object>
+  </section>
+
+  <dialog id="resume-pdf-dialog" class="resume-pdf-dialog" aria-labelledby="resume-pdf-dialog-title">
+    <div class="resume-pdf-dialog__bar">
+      <h2 id="resume-pdf-dialog-title" class="resume-pdf-dialog__title">전체보기</h2>
+      <button type="button" class="resume-pdf-dialog__close" data-resume-pdf-close aria-label="닫기" title="닫기">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <object class="resume-pdf-dialog__frame" type="application/pdf" aria-label="PDF 전체보기">
+      <p>이 브라우저에서는 PDF를 페이지 안에 표시하지 못합니다. <a href="#" target="_blank" rel="noopener">PDF 열기</a></p>
+    </object>
+  </dialog>
   <script>
   (function () {
-    var items = document.querySelectorAll('.resume-project');
-    var saved = [];
-    function expand() { saved = []; items.forEach(function (d) { saved.push(d.open); d.open = true; }); }
-    function restore() { items.forEach(function (d, i) { d.open = saved[i]; }); }
-    window.addEventListener('beforeprint', expand);
-    window.addEventListener('afterprint', restore);
-    if (window.matchMedia) {
-      var mq = window.matchMedia('print');
-      mq.addEventListener('change', function (e) { e.matches ? expand() : restore(); });
+    var dialog = document.getElementById('resume-pdf-dialog');
+    if (!dialog) return;
+    var frame = dialog.querySelector('.resume-pdf-dialog__frame');
+    var title = document.getElementById('resume-pdf-dialog-title');
+    var lastBtn = null;
+    var savedScrollY = 0;
+
+    function lockPageScroll() {
+      savedScrollY = window.scrollY;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = '-' + savedScrollY + 'px';
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
     }
+
+    function unlockPageScroll() {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, savedScrollY);
+    }
+
+    function replaceFrame(src, label) {
+      var next = frame.cloneNode(true);
+      if (src) next.setAttribute('data', src);
+      else next.removeAttribute('data');
+      next.setAttribute('aria-label', (label || 'PDF') + ' PDF 전체보기');
+      var fallback = next.querySelector('a');
+      if (fallback) {
+        fallback.setAttribute('href', src || '#');
+        fallback.textContent = (label || 'PDF') + ' PDF 열기';
+      }
+      frame.replaceWith(next);
+      frame = next;
+    }
+
+    function openDoc(btn) {
+      lastBtn = btn;
+      var src = btn.getAttribute('data-pdf');
+      var label = btn.getAttribute('data-pdf-title') || '전체보기';
+      title.textContent = label;
+      replaceFrame(src, label);
+      lockPageScroll();
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+
+    function closeDoc() {
+      if (dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+    }
+
+    document.querySelectorAll('[data-resume-pdf-expand]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openDoc(btn); });
+    });
+    dialog.querySelector('[data-resume-pdf-close]').addEventListener('click', closeDoc);
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) closeDoc();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dialog.open) closeDoc();
+    });
+    dialog.addEventListener('close', function () {
+      replaceFrame('', 'PDF');
+      unlockPageScroll();
+      if (lastBtn) lastBtn.focus({ preventScroll: true });
+    });
   })();
   </script>
 </article>

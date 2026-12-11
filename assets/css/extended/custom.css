@@ -20,6 +20,12 @@
     min-width: 0;
 }
 
+#menu a,
+#menu a span,
+#menu .active {
+    font-weight: 700;
+}
+
 .nav-right--cursor-settings {
     gap: 8px;
 }

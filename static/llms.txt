@@ -11,7 +11,7 @@
 - [Categories](https://dseung001.github.io/categories/): 주제별 글 모음.
 - [Tags](https://dseung001.github.io/tags/): 세부 키워드별 글 모음.
 - [Series](https://dseung001.github.io/series/): 연재물(시리즈) 허브 목록.
-- [Resume](https://dseung001.github.io/resume/): 작성자의 이력과 프로젝트 맥락.
+- [Resume](https://dseung001.github.io/resume/): 이력서와 경력기술서 PDF를 같은 페이지에서 보여 준다.
 
 ## AI And Search
 
