@@ -1,5 +1,5 @@
 ---
-title: "Bavelmo 서비스가 AWS Lightsail로 버티는 트래픽 분석"
+title: "[Bavelmo] AWS Lightsail 환경에서의 부하테스트"
 date: 2026-12-08T18:48:00+09:00
 categories: [ "Project", "Bavelmo" ]
 series: [ "bavelmo" ]
@@ -8,7 +8,8 @@ draft: false
 description: "Bavelmo를 AWS Lightsail로 배포하고 있는데, 어느 정도의 요청을 처리 가능한지 계산해보기"
 keywords: [ "AWS Lightsail", "Lightsail", "Bavelmo", "부하 테스트", "요청 처리량" ]
 author: "DSeung001"
-lastmod: 2026-12-10T18:08:00+09:00
+lastmod: 2026-12-11T14:18:00+09:00
+aliases: [ "/posts/2026/12/08/bavelmo-lightsail-capacity/" ]
 ---
 
 ## Lightsail이란
