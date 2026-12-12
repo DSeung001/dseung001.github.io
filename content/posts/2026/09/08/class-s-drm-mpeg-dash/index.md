@@ -1,5 +1,5 @@
 ---
-title: "다른 VOD 사이트 분석하고 얕은 DRM 붙여보기: MPEG-DASH와 Clear Key (Class Project)"
+title: "VOD 분석하며 DRM 이해하기: MPEG-DASH와 Clear Key (Class Project)"
 date: 2026-09-08T10:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
@@ -33,11 +33,10 @@ DRM 서비스들은 이 암호화 키를 더 안전하게 보관해서 영상이
 크게 몇 가지 사이트들에 대해서만 참고해봅시다.
 
 ### 인프런
-인프런은 비로그인 사용자의 경우 아예 강의 사이트 접근을 막고 영상 내부에서는 다음처럼 막고 있죠.
+인프런은 비로그인 사용자의 경우 아예 강의 사이트 접근을 막고, 영상 쪽에서는 CMAF와 DRM으로 재생을 막는 흐름으로 보입니다.
 ![인프런 media-internals 화면](./image/inflearn_media.webp)
-> https://vod.inflearn.com/videos/98118da3-1457-4a9b-aa0e-24e2f7ce23de/audio/cmaf/ko.mp4
 
-위와 같이 오디오를 CMAF로 가져오는 걸로 보고 인프런은 다음 과정으로 스트리밍이 진행되고 있네요
+관찰한 흐름은 대략 아래와 같습니다.
 > 브라우저 → 인프런 인증/재생 권한 → 서명된 CDN URL → CMAF 미디어 → DRM 복호화 → 재생
 - CMAF(Common Media Application Format): 하나의 미디어 파일을 인코딩하여 HLS와 MPEG-DASH 두 가지 스트리밍 프로토콜에 모두 사용할 수 있게 해주는 통합 미디어 컨테이너 표준
 
@@ -62,29 +61,10 @@ Network를 보면 딱 봐도 일반적인 DASH 매니페스트처럼 찍히지 �
 ![넷플릭스 Network 탭에서 일반 DASH 매니페스트가 보이지 않는 화면](./image/netflix_network.webp)
 ![chrome://media-internals에서 넷플릭스 DRM 정보가 보이지 않는 화면](./image/netflix_media.webp)
 
-그렇게 생각한 근거는 메시지 단계에서 DRM이 감싸지는 구조가 Kodi 애드온 `plugin.video.netflix`의 MSL 구현에 있는 걸 보고 유추할 수 있었습니다.
-이 오픈소스는 EME challenge가 그대로 Network에 나가지 않고, `build_request_data`로 MSL 메시지가 된 뒤 `chunked_request`로 나갑니다.
-- MSL(Message Security Layer): 넷플릭스가 HTTP 위에 올린 메시지 보안 프로토콜. 기기와 사용자 인증, 매니페스트와 DRM 라이선스 같은 민감 메시지를 암호화해 전송한다.
+그렇게 생각한 근거는 라이선스 요청이 일반 Widevine POST로 나가지 않고, 넷플릭스가 HTTP 위에 올린 MSL로 감싸져 보이기 때문입니다. <br/>
+※ MSL(Message Security Layer): 넷플릭스가 HTTP 위에 올린 메시지 보안 프로토콜로, 기기와 사용자 인증, 매니페스트와 DRM 라이선스 같은 민감 메시지를 암호화해 전송함
 
-[CastagnaIT/plugin.video.netflix](https://github.com/CastagnaIT/plugin.video.netflix/blob/master/resources/lib/services/nfsession/msl/msl_handler.py?utm_source=chatgpt.com)
-```python
-# 해당 플러그인은 Kodi용으로 넷플릭스 영상을 바꾸던 코드였고, 지금은 개발이 중지됨
-# plugin.video.netflix MSLHandler.get_license 발췌 후 요약한 로직
-# 간단히 말하면 EME challenge를 MSL 메시지에 넣고, 응답 licenseResponseBase64를 풀어 CDM에 넘기는 형태로 흘러감
-
-def get_license(self, license_data):
-    challenge, sid = license_data.decode("utf-8").split("!")
-    params = [{"drmSessionId": sid, "challengeBase64": challenge, ...}]
-    endpoint_url = ENDPOINTS["license"] + create_req_params("license")
-    response = self.msl_requests.chunked_request(
-        endpoint_url,
-        self.msl_requests.build_request_data(
-            self.last_license_url, params, "drmSessionId"
-        ),
-        get_esn(),
-    )
-    return base64.standard_b64decode(response[0]["licenseResponseBase64"])
-```
+MSL 메시지 조립 흐름은 공개 저장소 [CastagnaIT/plugin.video.netflix](https://github.com/CastagnaIT/plugin.video.netflix/blob/master/resources/lib/services/nfsession/msl/msl_handler.py)의 MSL 핸들러를 기술 참고용으로 보면 따라가기 쉽습니다.
 
 그래서 Network에는 일반 Widevine 라이선스 POST처럼 안 보이고, MSL 메시지에서 처리됩니다. `chrome://media-internals`에 키가 안 보이는 원인으로 생각됩니다.
 
@@ -105,7 +85,7 @@ audio_init.mp4
 audio_001.m4s
 ```
 
-자체 방식으로 아래처럼 전달하고 있어서 무료 영상이더라도 이 체계를 리버스 엔지니어링을 거쳐야 하기에, 어찌 보면 제가 만든 얕은 방식의 DRM보다 더 수고가 많이 들 수도 있어 보이군요.
+위처럼 `manifest.mpd`와 `.m4s`가 나열되는 공개 DASH와 달리, 유튜브는 아래처럼 자체 방식으로 전달합니다. 무료 영상이라도 전송 형태만 보면 따라가기가 더 까다로워 보이군요.
 > 영상 주소: googlevideo.com/videoplayback ... sabr=1
 
 SABR은 `Server Adaptive Bitrate`인 세그먼트 전송 방식입니다.

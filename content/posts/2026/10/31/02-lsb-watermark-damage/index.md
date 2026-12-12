@@ -3,11 +3,11 @@ title: "2편. LSB 워터마크는 훼손되면 어떻게 될까?"
 date: 2026-10-31T11:02:00+09:00
 categories: [ "Watermark" ]
 series: [ "watermark" ]
-tags: [ "Robustness", "DCT", "Attack Simulation" ]
+tags: [ "Robustness", "DCT", "JPEG" ]
 draft: false
 math: true
 description: "워터마크가 담긴 이미지를 훼손하면 비트가 망가져서 추적을 못하지 않을까?"
-keywords: [ "워터마크", "Robustness", "DCT", "JPEG", "Attack Simulation" ]
+keywords: [ "워터마크", "Robustness", "DCT", "JPEG" ]
 author: "DSeung001"
 lastmod: 2026-10-31T21:01:00+09:00
 slug: "02-lsb-watermark-damage"
