@@ -8,8 +8,14 @@ draft: true
 description: "Bavelmo에서 Agent를 통해 캐릭터명으로 된 부분 분류하기"
 keywords: [ "Bavelmo", "Agent", "자동화" ]
 author: "DSeung001"
-lastmod: 2026-12-11T23:37:00+09:00
+lastmod: 2026-12-12T19:17:00+09:00
 ---
+
+피드백
+한 문장으로 실패를 고정합니다. 상품명 규칙으로 IP를 붙이면, 경계가 맞아도 동명 캐릭터에서 약 1%가 다른 작품으로 들어간다.
+그 1%가 가격 비교에 왜 문제인지 한 문장으로 잇습니다. 중복 후보 화면은 여기서 빼도 됩니다.
+이미 넣은 규칙이 부분 문자열은 막았고, 동명이인은 막지 못했다는 순서로 닫습니다. 드래곤볼은 규칙 적용 후의 반례 하나로 보여 줍니다.
+
 
 ## 문제점
 **현재 사이트는 최대한의 자동화를 추구합니다.**<br/>
@@ -50,5 +56,38 @@ lastmod: 2026-12-11T23:37:00+09:00
 
 
 ## 개선
+
+```mermaid
+flowchart TD
+  names["캐릭터 이름과 별칭"] --> nameTokens["제목과 같은 규칙으로 토큰화"]
+  nameTokens --> forms["토큰을 붙여 형태 생성"]
+  forms --> bare{"여러 토큰이고<br/>조사 제거 결과가 다르며 4글자 이상?"}
+  bare -->|예| both["붙인 형태와 조사 뺀 형태"]
+  bare -->|아니오| fullOnly["붙인 형태만"]
+  both --> len{"2글자 이상?"}
+  fullOnly --> len
+  len -->|아니오| dropShort["사전에서 제외"]
+  len -->|예| shared{"이 표기의 IP가 하나?"}
+  shared -->|여러 IP| listOnly["캐릭터 목록에만 남김"]
+  shared -->|한 IP| dict["IP 연결용 사전"]
+
+  title["상품명"] --> norm["NFKC, 소문자, 표기 통일"]
+  norm --> split["공백, 기호, 문자 종류 경계로 분리"]
+  split --> compact["토큰을 붙이고 시작과 끝 기록"]
+
+  dict --> word{"토큰 앞에서 시작해<br/>토큰 끝 또는 조사 1글자 앞에서 끝나나?"}
+  compact --> word
+  word -->|아니오| miss["불일치"]
+  word -->|예| cover{"다른 캐릭터의 더 긴 일치에<br/>통째로 포함되나?"}
+  cover -->|예| fragment["짧은 이름 제외"]
+  cover -->|아니오| hit["캐릭터 일치"]
+  hit --> score["IP 후보, 점수 = 글자 수 × 1"]
+  score --> named{"제목에 작품명도 있나?"}
+  named -->|있음| direct["바로 연결, 작품명 점수는 × 2"]
+  named -->|캐릭터만| empty["수집 저장 때 IP를 비움"]
+  empty --> key{"Gemini 키가 있나?"}
+  key -->|있음| check["확인 후 연결"]
+  key -->|없음| restore["연결을 다시 붙임"]
+```
 
 ## 결과
