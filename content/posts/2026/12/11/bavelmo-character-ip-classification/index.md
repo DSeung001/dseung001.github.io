@@ -8,7 +8,7 @@ draft: true
 description: "Bavelmo에서 Agent를 통해 캐릭터명으로 된 부분 분류하기"
 keywords: [ "Bavelmo", "Agent", "자동화" ]
 author: "DSeung001"
-lastmod: 2026-12-13T21:38:00+09:00
+lastmod: 2026-12-13T21:53:00+09:00
 ---
 
 ## 배경
@@ -128,6 +128,7 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 이제 위 실험 설정으로 조건을 검사한 결과입니다.<br/>
 ※ 표에는 없지만 상품 `URL`을 전달하는 것도 해봤지만 유의미한 정확도 차이 없이 토큰만 발생해서 제외했습니다.
 
+**아래에 보기 어려운 차트는 넘겨도 됩니다.**
 
 <div class="result-table-wrap">
 <table class="result-table">
@@ -142,8 +143,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <th class="num" scope="col">사진 필요<span class="unit">정답률</span></th>
 <th class="num" scope="col">미응답</th>
 <th class="num" scope="col">상품당<span class="unit">입력 토큰</span></th>
-<th class="num" scope="col">API 중앙값<span class="unit">초</span></th>
-<th class="num" scope="col">API 최대<span class="unit">초</span></th>
 </tr>
 </thead>
 <tbody>
@@ -157,8 +156,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">14~16/20</td>
 <td class="num">0</td>
 <td class="num">88</td>
-<td class="num">1.3</td>
-<td class="num">2.0</td>
 </tr>
 <tr class="lite">
 <td class="num">20</td>
@@ -168,8 +165,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">15/20</td>
 <td class="num">0</td>
 <td class="num">78</td>
-<td class="num">1.5~1.6</td>
-<td class="num">1.7</td>
 </tr>
 <tr class="lite">
 <td class="num">50</td>
@@ -179,8 +174,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">15/20</td>
 <td class="num">0</td>
 <td class="num">73</td>
-<td class="num">1.9~2.2</td>
-<td class="num">2.5</td>
 </tr>
 <tr class="lite">
 <td class="num">100</td>
@@ -190,11 +183,9 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">14/20</td>
 <td class="num">0</td>
 <td class="num">70</td>
-<td class="num">3.2~3.5</td>
-<td class="num">3.9</td>
 </tr>
 <tr class="lite band-start">
-<th class="input" rowspan="4" scope="rowgroup">사진</th>
+<th class="input" rowspan="4" scope="rowgroup">사진 + 텍스트</th>
 <td class="num">10</td>
 <td class="num">94.2%</td>
 <td class="num">7</td>
@@ -202,8 +193,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">15/20</td>
 <td class="num">0</td>
 <td class="num">346</td>
-<td class="num">2.5~2.8</td>
-<td class="num">7.0</td>
 </tr>
 <tr class="lite">
 <td class="num">20</td>
@@ -213,8 +202,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">15/20</td>
 <td class="num">0</td>
 <td class="num">336</td>
-<td class="num">3.0~3.3</td>
-<td class="num">4.7</td>
 </tr>
 <tr class="lite">
 <td class="num">50</td>
@@ -224,8 +211,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">16/20</td>
 <td class="num">0</td>
 <td class="num">331</td>
-<td class="num">5.2</td>
-<td class="num">7.2</td>
 </tr>
 <tr class="lite">
 <td class="num">100</td>
@@ -235,8 +220,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">15/20</td>
 <td class="num">0</td>
 <td class="num">328</td>
-<td class="num">7.3~7.9</td>
-<td class="num">8.3</td>
 </tr>
 <tr class="flash band-start">
 <th class="model" rowspan="8" scope="rowgroup">gemini-3.8-<br>flash</th>
@@ -248,8 +231,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">19/20</td>
 <td class="num">0</td>
 <td class="num">88</td>
-<td class="num">26.1</td>
-<td class="num">50.8</td>
 </tr>
 <tr class="flash">
 <td class="num">20</td>
@@ -259,8 +240,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">19/20</td>
 <td class="num">0</td>
 <td class="num">78</td>
-<td class="num">36.1</td>
-<td class="num">57.4</td>
 </tr>
 <tr class="flash">
 <td class="num">50</td>
@@ -270,8 +249,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">18/20</td>
 <td class="num">0</td>
 <td class="num">73</td>
-<td class="num">14.2</td>
-<td class="num">31.9</td>
 </tr>
 <tr class="flash">
 <td class="num">100</td>
@@ -281,11 +258,9 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">19/20</td>
 <td class="num">0</td>
 <td class="num">70</td>
-<td class="num">40.3</td>
-<td class="num">47.7</td>
 </tr>
 <tr class="flash band-start">
-<th class="input" rowspan="4" scope="rowgroup">사진</th>
+<th class="input" rowspan="4" scope="rowgroup">사진 + 텍스트</th>
 <td class="num">10</td>
 <td class="num">98.1%</td>
 <td class="num">3</td>
@@ -293,8 +268,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">19/20</td>
 <td class="num">0</td>
 <td class="num">346</td>
-<td class="num">32.4</td>
-<td class="num">103.8</td>
 </tr>
 <tr class="flash">
 <td class="num">20</td>
@@ -304,8 +277,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">19/20</td>
 <td class="num">0</td>
 <td class="num">336</td>
-<td class="num">19.6</td>
-<td class="num">67.8</td>
 </tr>
 <tr class="flash">
 <td class="num">50</td>
@@ -315,8 +286,6 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">18/20</td>
 <td class="num">0</td>
 <td class="num">331</td>
-<td class="num">15.6</td>
-<td class="num">23.4</td>
 </tr>
 <tr class="flash">
 <td class="num">100</td>
@@ -326,12 +295,24 @@ low는 Claude도 그 답이 특정 IP 같지만 신뢰도 낮은 경우이며 hi
 <td class="num">18/20</td>
 <td class="num">0</td>
 <td class="num">328</td>
-<td class="num">36.5</td>
-<td class="num">41.6</td>
 </tr>
 </tbody>
 </table>
 </div>
 
+**위 실험을 하며 알게된 점**
+1. Lite는 실험(160요청) 동안 한도(429)에 한 번도 걸리지 않았고 무료 API로 운영하려면 Lite가 현실적
+2. Flash가 Lite보다 오연결이 일관되게 적지만 데이터 표본이 적어 그런 경향을 보이는 정도로 정리
+3. Flash는 키당 하루 약 35요청에서 한도에 걸리고(재개까지 약 24시간), 응답이 최대 약 100초로 느림
+4. 사진은 정확도를 높일 것으로 예상했지만 이번 데이터군에서는 뚜렷한 차이가 없고 입력 토큰은 약 4배로 늠
+5. 배치 50까지 늘려도 응답 누락이 없었고, 요청 수는 배치 10의 1/4로 줄었다.
+6. 어떤 설정이든 오연결이 발생할 수 있으므로 선택이 필요
+
+
+위 사항들로 정리해봤을 때, 오연결의 경우 **사용자 신고** 기능으로 알 수 있게 로직을 열어두고
+![바벨모 굿즈 상세 화면. 코토부키야 네로 피규어와 제조사, 스케일, 크기 사양이 있고, 오른쪽에 굿즈 정보가 이상해요 버튼이 있다](./image/bavelmo-goods-info-report-button.webp)
+
+분류는 자동으로 탐지되게 할겁니다.
+> **즉 사진으로 판단 + Flash 모델로 배치는 10개로 하는 가장 정확한 플랜으로 진행**
 
 ## 개선
