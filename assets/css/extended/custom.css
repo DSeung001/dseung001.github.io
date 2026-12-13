@@ -1242,6 +1242,19 @@ body.dark .series-timeline__draft {
     color: inherit;
 }
 
+.post-content table td ul {
+    margin: 0;
+    padding-inline-start: 1.2em;
+}
+
+.post-content table td li {
+    margin-top: 0.25em;
+}
+
+.post-content table td li:first-child {
+    margin-top: 0;
+}
+
 .bench-table-wrap {
     overflow-x: auto;
     margin-bottom: var(--content-gap);
