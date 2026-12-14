@@ -23,7 +23,7 @@
 
 ## Class S 프로젝트 빌드로그 (Series)
 
-강의 서비스 "Class S"를 만들며 남긴 연재 기록. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/class-s-project/)에서 볼 수 있습니다.
+OTT 데이터 파이프라인과 RAG 시스템을 학습하며 부트캠프 수강생들에게 서비스를 제공하며 고도화한 로그. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/class-s-project/)에서 볼 수 있습니다.
 
 - [GitHub Actions로 자동 배포 파이프라인 구축하기](https://dseung001.github.io/posts/2026/06/26/class-project-github-actions-auto-deploy/): CI/CD 자동 배포 파이프라인 적용 기록.
 - [인코딩 서버 분리로 비용 절감](https://dseung001.github.io/posts/2026/06/23/class-s-encoding-server-split-cost-saving/): 인코딩 서버를 분리해 비용을 줄인 아키텍처 변경기.
@@ -36,9 +36,13 @@
 
 ## Bavelmo (Series)
 
-피규어 장식장 배치를 화면에서 미리 보는 서비스 Bavelmo의 연재 기록. 예전 이름은 FiguRoom이다. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/bavelmo/)에서 볼 수 있습니다.
+서브컬쳐에 관심있는 사용자 층을 모으는 서비스 로그. 예전 이름은 FiguRoom이다. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/bavelmo/)에서 볼 수 있습니다.
 
 - [피규어 장식장 배치, 랜딩과 설문부터 시작하기](https://dseung001.github.io/posts/2026/09/18/figuroom-landing-survey/): 랜딩 페이지와 수집가 설문조사로 시리즈를 연 첫 기록.
+
+## 대규모 시스템 설계 (Series)
+
+대규모 시스템 설계 스터디를 정리하는 로그. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/large-scale-system-design/)에서 볼 수 있습니다.
 
 ## Backend And Systems
 
@@ -48,7 +52,7 @@
 
 ## OSTEP 운영체제 동시성 시리즈 (Series)
 
-"Operating Systems: Three Easy Pieces" 동시성 챕터를 강의별로 정리한 8편 연재. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/ostep-concurrency/)에서 볼 수 있습니다.
+Operating Systems: Three Easy Pieces 동시성 챕터를 정리하며 공부한 로그. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/ostep-concurrency/)에서 볼 수 있습니다.
 
 - [Locks](https://dseung001.github.io/posts/2026/04/30/ostep-concurrency-28-locks/): 락의 기본 개념과 구현 방식.
 - [Condition Variables](https://dseung001.github.io/posts/2026/05/04/ostep-concurrency-30-condition-variables/): 조건 변수를 이용한 스레드 동기화.
@@ -57,7 +61,7 @@
 
 ## Web Standards And Media (RFC Series)
 
-RFC 원문을 읽고 정리한 연재. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/rfc-study/)에서 볼 수 있습니다.
+RFC 원문을 읽고 핵심 개념을 공부한 로그. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/rfc-study/)에서 볼 수 있습니다.
 
 - [RFC 9114 HTTP/3](https://dseung001.github.io/posts/2026/04/20/rfc9114-http3/): HTTP/3와 QUIC 핵심 개념 정리.
 - [RFC 7540 HTTP/2](https://dseung001.github.io/posts/2026/04/18/rfc7540-http2/): HTTP/2의 스트림, 멀티플렉싱, 헤더 압축 정리.
@@ -67,7 +71,7 @@ RFC 원문을 읽고 정리한 연재. 전체 목록은 [시리즈 허브](https
 
 ## 워터마크 (Series)
 
-이미지에 식별자를 숨기고, 유출과 훼손 이후에도 출처를 추적하는 연재. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/watermark/)에서 볼 수 있습니다.
+사진, 영상에 들어가는 워터마크의 개념을 학습하기 위한 로그. 전체 목록은 [시리즈 허브](https://dseung001.github.io/series/watermark/)에서 볼 수 있습니다.
 
 ## 동영상 처리 (FFmpeg)
 

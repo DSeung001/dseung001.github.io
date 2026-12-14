@@ -8,6 +8,7 @@
 <section class="series-card-grid" aria-label="시리즈 목록">
   {{- /* 카드 순서는 시리즈 안 가장 최근 글 날짜 기준 최신순 */ -}}
   {{- $entries := slice -}}
+  {{- $seen := slice -}}
   {{- range .Data.Terms.ByCount -}}
     {{- $pages := sort .Pages "Date" "asc" -}}
     {{- $latest := 0 -}}
@@ -15,6 +16,13 @@
       {{- $latest = (index (last 1 $pages) 0).Date.Unix -}}
     {{- end -}}
     {{- $entries = $entries | append (dict "termPage" .Page "pages" $pages "latest" $latest) -}}
+    {{- $seen = $seen | append .Page.RelPermalink -}}
+  {{- end -}}
+  {{- /* 글이 없는 시리즈는 Terms에 없으므로, 허브(_index.md)만 있는 term 페이지를 뒤에 붙인다. */ -}}
+  {{- range where (where site.Pages "Kind" "term") "Section" "series" -}}
+    {{- if not (in $seen .RelPermalink) -}}
+      {{- $entries = $entries | append (dict "termPage" . "pages" (slice) "latest" 0) -}}
+    {{- end -}}
   {{- end -}}
   {{- range sort $entries "latest" "desc" }}
   {{- $termPage := .termPage -}}
