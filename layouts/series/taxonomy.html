@@ -6,9 +6,19 @@
 </header>
 
 <section class="series-card-grid" aria-label="시리즈 목록">
-  {{- range .Data.Terms.ByCount }}
-  {{- $termPage := .Page -}}
-  {{- $pages := sort .Pages "Date" "asc" -}}
+  {{- /* 카드 순서는 시리즈 안 가장 최근 글 날짜 기준 최신순 */ -}}
+  {{- $entries := slice -}}
+  {{- range .Data.Terms.ByCount -}}
+    {{- $pages := sort .Pages "Date" "asc" -}}
+    {{- $latest := 0 -}}
+    {{- if gt (len $pages) 0 -}}
+      {{- $latest = (index (last 1 $pages) 0).Date.Unix -}}
+    {{- end -}}
+    {{- $entries = $entries | append (dict "termPage" .Page "pages" $pages "latest" $latest) -}}
+  {{- end -}}
+  {{- range sort $entries "latest" "desc" }}
+  {{- $termPage := .termPage -}}
+  {{- $pages := .pages -}}
   {{- $total := len $pages -}}
   {{- $first := false -}}
   {{- $last := false -}}
