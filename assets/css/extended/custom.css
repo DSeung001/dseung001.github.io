@@ -892,6 +892,15 @@ body.dark .series-timeline__draft {
     overflow-y: hidden;
 }
 
+/* 원본 크기를 유지한 채 본문 가운데에 둔다 (#center) */
+.content-image-wrap:has(img[src*="#center"]) {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 .content-image-wrap:has(img[src*="#panel"]) {
     display: block;
     max-width: min(360px, 100%);
