@@ -8,7 +8,7 @@ draft: false
 description: "Bavelmo를 AWS Lightsail로 배포하고 있는데, 어느 정도의 요청을 처리 가능한지 계산해보기"
 keywords: [ "AWS Lightsail", "Lightsail", "Bavelmo", "부하 테스트", "요청 처리량" ]
 author: "DSeung001"
-lastmod: 2026-12-11T14:18:00+09:00
+lastmod: 2026-12-16T12:05:00+09:00
 aliases: [ "/posts/2026/12/08/bavelmo-lightsail-capacity/" ]
 ---
 
@@ -119,7 +119,7 @@ DB 풀 크기가 **2개**(CPU가 2코어)인 점을 감안하면 어느 정도 �
 
 **※ 12월 16일 PG 메모리 할당 건**<br/>
 놓친 부분이 하나 있었는데 PG 설정 값이었습니다.<br/>
-지금 배포되고 있는 Lightsail은 RAM을 보완하기 위해 하드디스크 스왑을 허용하여 1GB 메모리로 배포하는 상태로 다음 PG 설정을 유지했습니다.
+지금 배포는 Lightsail 1GB이고 디스크는 40GB SSD입니다. RAM을 초과할 때를 대비해 스왑을 허용해 두었고, PG 설정은 다음을 유지했습니다.
 
 | 설정 | 값 | 의미 |
 |---|:---:|---|
@@ -130,13 +130,9 @@ DB 풀 크기가 **2개**(CPU가 2코어)인 점을 감안하면 어느 정도 �
 | `wal_buffers` | 4MB | WAL 버퍼 |
 | `max_connections` | 30 | 최대 연결 수 |
 
-결론적으로 운영 배포에서 PostgreSQL 컨테이너 메모리 한도는 수치적으론 768MiB지만 스왑이 포함되죠.<br/>
-- **HDD 스왑**(가상 메모리/페이지 파일)은 RAM과 수십만~수백만 배 수준의 접근 시간 차이가 발생 가능
-- **RAM 접근 시간**: 보통 수십~100나노초(ns)
-- **HDD 스왑 접근 시간**: 보통 수 밀리초(ms)
 
-CPU 수를 Lightsail에서 올릴 수 없으니 RAM을 높여 PG에서 데이터 캐싱을 더 빠른 속도로 더 많이 할 수 있게 개선을 하는 방안을 적용해 보는 게 우선적 적용안입니다.
+12달러 플랜은 메모리 2GB, vCPU 2개라서 RAM이 늘어서 동시 DB 풀은 2개로 그대로지만 RAM의 공간 확보로 성능 향상을 기대 중입니다.
 
-2GB로 올린 뒤 상태를 모니터링해야죠.
+2GB로 올린 뒤 상태를 모니터링과 테스트 후 오겠습니다.
 
 ![Lightsail 크기 선택 화면. 월 12달러 플랜이 선택되어 있고 메모리 2GB, vCPU 2개, SSD 60GB, 전송량 3TB이다. 월 5달러 512MB 플랜은 선택한 블루프린트에서 사용할 수 없다](./image/lightsail-plan-2gb-selected.webp)
