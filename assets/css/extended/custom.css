@@ -1063,6 +1063,114 @@ body.dark .series-timeline__draft {
     line-height: 0;
 }
 
+.image-dialog__zoomable {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 9.5rem;
+    min-height: 3.2rem;
+    margin: 0 auto;
+    align-self: center;
+}
+
+.image-dialog__viewport {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: fit-content;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.image-dialog__viewport.is-zoomed,
+.image-dialog__viewport.is-zoomed .image-dialog__canvas {
+    cursor: grab;
+}
+
+.image-dialog__viewport.is-dragging,
+.image-dialog__viewport.is-dragging .image-dialog__canvas {
+    cursor: grabbing;
+}
+
+.image-dialog__stage {
+    display: block;
+    width: fit-content;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.image-dialog__stage img,
+.image-dialog__stage canvas {
+    -webkit-user-drag: none;
+}
+
+.image-dialog__zoom {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--entry);
+    background: color-mix(in srgb, var(--entry) 85%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    color: var(--primary);
+}
+
+.image-dialog__zoom-btn,
+.image-dialog__zoom-level {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--primary);
+    cursor: pointer;
+    line-height: 0;
+}
+
+.image-dialog__zoom-btn {
+    width: 30px;
+}
+
+.image-dialog__zoom-level {
+    min-width: 3.6em;
+    padding: 0 6px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.image-dialog__zoom-btn:hover:not(:disabled),
+.image-dialog__zoom-btn:focus-visible,
+.image-dialog__zoom-level:hover,
+.image-dialog__zoom-level:focus-visible {
+    background: var(--code-bg);
+}
+
+.image-dialog__zoom-btn:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+.image-dialog__zoom-btn svg {
+    display: block;
+}
+
 .image-dialog__loading {
     display: flex;
     flex-direction: column;

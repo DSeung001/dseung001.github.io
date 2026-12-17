@@ -281,6 +281,184 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  var ZOOM_MIN = 1;
+  var ZOOM_MAX = 8;
+  var ZOOM_STEP = 1.25;
+  var DRAG_THRESHOLD = 4;
+
+  function zoomIconSvg(sign) {
+    var vertical = sign === '+' ? '<line x1="11" y1="8" x2="11" y2="14"></line>' : '';
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="11" cy="11" r="7"></circle>' +
+      '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+      '<line x1="8" y1="11" x2="14" y2="11"></line>' +
+      vertical +
+      '</svg>'
+    );
+  }
+
+  function createZoomButton(className, label, html) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = className;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.innerHTML = html;
+    return btn;
+  }
+
+  /* target(img 또는 canvas)을 viewport > stage 구조로 감싸 휠 확대, 드래그 이동, 줌 버튼을 붙인다. */
+  function attachZoomPan(target) {
+    var zoomable = document.createElement('div');
+    zoomable.className = 'image-dialog__zoomable';
+    var viewport = document.createElement('div');
+    viewport.className = 'image-dialog__viewport';
+    zoomable.appendChild(viewport);
+    var stage = document.createElement('div');
+    stage.className = 'image-dialog__stage';
+    target.draggable = false;
+    stage.appendChild(target);
+    viewport.appendChild(stage);
+
+    var zoomOutBtn = createZoomButton('image-dialog__zoom-btn', '축소', zoomIconSvg('-'));
+    var levelBtn = createZoomButton('image-dialog__zoom-level', '원래 크기로 되돌리기', '100%');
+    var zoomInBtn = createZoomButton('image-dialog__zoom-btn', '확대', zoomIconSvg('+'));
+    var zoomUi = document.createElement('div');
+    zoomUi.className = 'image-dialog__zoom';
+    zoomUi.setAttribute('role', 'group');
+    zoomUi.setAttribute('aria-label', '이미지 확대 축소');
+    zoomUi.appendChild(zoomOutBtn);
+    zoomUi.appendChild(levelBtn);
+    zoomUi.appendChild(zoomInBtn);
+    zoomable.appendChild(zoomUi);
+
+    var scale = 1;
+    var tx = 0;
+    var ty = 0;
+    var drag = null;
+    var suppressClick = false;
+
+    function clamp(v, min, max) {
+      return Math.min(max, Math.max(min, v));
+    }
+
+    function render() {
+      var vw = viewport.clientWidth;
+      var vh = viewport.clientHeight;
+      tx = clamp(tx, vw - vw * scale, 0);
+      ty = clamp(ty, vh - vh * scale, 0);
+      if (scale <= ZOOM_MIN) {
+        tx = 0;
+        ty = 0;
+      }
+      stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+      viewport.classList.toggle('is-zoomed', scale > ZOOM_MIN);
+      levelBtn.textContent = Math.round(scale * 100) + '%';
+      zoomOutBtn.disabled = scale <= ZOOM_MIN + 0.001;
+      zoomInBtn.disabled = scale >= ZOOM_MAX - 0.001;
+    }
+
+    function zoomTo(nextScale, px, py) {
+      nextScale = clamp(nextScale, ZOOM_MIN, ZOOM_MAX);
+      var ratio = nextScale / scale;
+      tx = px - (px - tx) * ratio;
+      ty = py - (py - ty) * ratio;
+      scale = nextScale;
+      render();
+    }
+
+    function zoomAtCenter(factor) {
+      zoomTo(scale * factor, viewport.clientWidth / 2, viewport.clientHeight / 2);
+    }
+
+    viewport.addEventListener(
+      'wheel',
+      function (e) {
+        e.preventDefault();
+        var delta = e.deltaY;
+        if (e.deltaMode === 1) delta *= 16;
+        else if (e.deltaMode === 2) delta *= 100;
+        var speed = e.ctrlKey ? 0.01 : 0.0015;
+        var rect = viewport.getBoundingClientRect();
+        zoomTo(scale * Math.exp(-delta * speed), e.clientX - rect.left, e.clientY - rect.top);
+      },
+      { passive: false }
+    );
+
+    viewport.addEventListener('pointerdown', function (e) {
+      suppressClick = false;
+      if (e.button !== 0 || scale <= ZOOM_MIN) return;
+      if (zoomUi.contains(e.target)) return;
+      drag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        tx: tx,
+        ty: ty,
+        moved: false,
+      };
+    });
+
+    viewport.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      if (!drag.moved) {
+        if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+        drag.moved = true;
+        viewport.classList.add('is-dragging');
+        try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      tx = drag.tx + dx;
+      ty = drag.ty + dy;
+      render();
+    });
+
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved) suppressClick = true;
+      drag = null;
+      viewport.classList.remove('is-dragging');
+      try { viewport.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+
+    /* 드래그로 끝난 뒤 발생하는 click은 GIF 재생 토글 등으로 전달하지 않는다. */
+    viewport.addEventListener(
+      'click',
+      function (e) {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true
+    );
+
+    viewport.addEventListener('dragstart', function (e) {
+      e.preventDefault();
+    });
+
+    zoomOutBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      zoomAtCenter(1 / ZOOM_STEP);
+    });
+    zoomInBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      zoomAtCenter(ZOOM_STEP);
+    });
+    levelBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      zoomTo(ZOOM_MIN, 0, 0);
+    });
+
+    render();
+    return zoomable;
+  }
+
   function createGifPlayer(url, mountEl) {
     var player = {
       destroyed: false,
@@ -349,7 +527,7 @@
     controls.appendChild(playBtn);
     controls.appendChild(scrub);
     controls.appendChild(timeEl);
-    wrapper.appendChild(canvas);
+    wrapper.appendChild(attachZoomPan(canvas));
     wrapper.appendChild(controls);
 
     player.canvas = canvas;
@@ -374,7 +552,7 @@
       var img = document.createElement('img');
       img.src = url;
       img.alt = '';
-      mountEl.appendChild(img);
+      mountEl.appendChild(attachZoomPan(img));
       setImageDialogCloseVisible(true);
     }
 
@@ -608,7 +786,7 @@
     clone.style.removeProperty('max-width');
     clone.style.removeProperty('height');
     clone.style.removeProperty('margin');
-    content.appendChild(clone);
+    content.appendChild(attachZoomPan(clone));
   }
 
   function openImageDialog(img, focusEl) {
