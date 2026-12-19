@@ -3,7 +3,7 @@ title: "AI로 강의 문제 자동 생성하기 (Class Project)"
 date: 2026-08-27T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "문제 생성" ]
+tags: [ "문제 생성", "LLM", "Gemini", "랭킹", "뉴스레터", "PublishJob" ]
 draft: false
 description: "Class S 프로젝트에서 문제 생성"
 keywords: [ "Class Project", "문제 생성", "PublishJob",]

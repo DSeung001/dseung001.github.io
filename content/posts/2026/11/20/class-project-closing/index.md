@@ -3,7 +3,7 @@ title: "Class Project 종료하면서"
 date: 2026-11-20T15:16:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "회고" ]
+tags: [ "회고", "OTT", "인코딩", "RAG", "하이브리드 검색", "AWS" ]
 draft: false
 description: "Class Project 종료하면서."
 keywords: [ "Class Project", "회고" ]

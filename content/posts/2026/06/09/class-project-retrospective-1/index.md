@@ -3,7 +3,7 @@ title: "Class Project 1차 회고"
 date: 2026-06-09T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "Retrospective" ]
+tags: [ "Retrospective", "HLS", "Django", "Next.js", "OTT" ]
 draft: false
 description: "Class Project를 진행하며 배운 점과 회고를 정리합니다."
 keywords: [ "Class Project", "회고", "Retrospective" ]

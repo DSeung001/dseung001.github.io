@@ -3,7 +3,7 @@ title: "Whisper STT 비용 절감하기: VAD와 Groq API 조합 (Class Project)"
 date: 2026-08-27T18:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "STT", "Whisper", "비용절감" ]
+tags: [ "STT", "Whisper", "VAD", "Groq", "비용절감" ]
 draft: false
 description: "Class S 강의 발행 파이프라인에서 VAD, 배속, Groq Whisper로 STT 비용을 줄인 과정"
 keywords: [ "Class Project", "STT", "Whisper", "ffmpeg", "자막", "비용절감" ]

@@ -3,7 +3,7 @@ title: "Class Project 3차 회고"
 date: 2026-06-29T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "Retrospective" ]
+tags: [ "Retrospective", "비용절감", "SQS", "GitHub Actions", "FFmpeg" ]
 draft: false
 description: "Class Project 2차 회고 이후 비용 절감, 인코딩 분리, CI/CD 자동 배포까지 진행한 내용을 정리합니다."
 keywords: [ "Class Project", "회고", "Retrospective", "비용절감", "SQS", "GitHub Actions" ]

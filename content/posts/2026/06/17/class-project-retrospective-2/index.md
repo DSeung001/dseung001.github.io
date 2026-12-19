@@ -3,7 +3,7 @@ title: "Class Project 2차 회고"
 date: 2026-06-17T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "Retrospective" ]
+tags: [ "Retrospective", "HLS", "FFmpeg", "EC2", "비용절감" ]
 draft: false
 description: "Class Project 진행 사항"
 keywords: [ "Class Project", "회고", "Retrospective" ]

@@ -3,7 +3,7 @@ title: "Class Project 시연"
 date: 2026-08-16T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "시연" ]
+tags: [ "시연", "HLS", "하이브리드 검색", "RAG", "SQS" ]
 draft: false
 description: "Class Project 시연"
 keywords: [ "Class Project", "시연" ]

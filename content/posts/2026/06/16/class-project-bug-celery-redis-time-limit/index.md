@@ -3,7 +3,7 @@ title: "Celery와 Redis Visibility Timeout 충돌 버그 해결기 (Class Projec
 date: 2026-06-16T00:00:00+09:00
 categories: [ "Project", "Class Project" ]
 series: [ "class-s-project" ]
-tags: [ "Celery", "Redis", "Bug" ]
+tags: [ "Celery", "Redis", "Bug", "visibility timeout" ]
 draft: false
 description: "Class Project HLS 인코딩 워커에서 발생한 버그 해결"
 keywords: [ "Class Project", "Celery", "Redis", "time limit", "visibility timeout" ]

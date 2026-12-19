@@ -3,7 +3,7 @@ title: "[Bavelmo] 캐릭터 명을 통해 IP 분류하기"
 date: 2026-12-11T23:37:00+09:00
 categories: [ "Project", "Bavelmo" ]
 series: [ "bavelmo" ]
-tags: [ "Agent", "자동화" ]
+tags: [ "Agent", "자동화", "캐릭터", "IP 분류" ]
 draft: false
 description: "Bavelmo에서 Agent를 통해 캐릭터명으로 된 부분 분류하기"
 keywords: [ "Bavelmo", "Agent", "자동화" ]
