@@ -8,7 +8,7 @@ draft: false
 description: "OSTEP Concurrency 29강 Lock-based Concurrent Data Structures 정리"
 keywords: [ "OSTEP", "Concurrency", "Lock", "Concurrent data structures", "Linked list", "Queue", "Scalability" ]
 author: "DSeung001"
-lastmod: 2026-05-02T00:00:00+09:00
+lastmod: 2026-12-19T23:23:00+09:00
 ---
 
 `Lock`을 다음 주제로 넘어가기 전에 일반 데이터 구조에 `Lock`을 얹어 쓰는 방법을 다룹니다.<br/>
@@ -133,7 +133,7 @@ class ApproximateCounter:
 다음 29.5 그림은 전통적인 카운터와 근사치 카운터를 스레드 개수와 시간을 두고 비교한 지표입니다.<br/>
 29.6 그림은 근사치 카운터에서 임계값(threshold)에 따른 비교이며, 위에서 언급했던 특징이 잘 드러납니다.
 
-![Comparison Counter](../../02/ostep-concurrency-29-lock-based-concurrent-data-structures/Counter-Compare.png)
+![스레드 수가 늘수록 정밀 카운터 시간은 커지고 근사 카운터는 거의 0에 가깝다. 근사 계수 S가 커질수록 근사 카운터 시간은 줄어든다](./image/traditional-vs-approximate-counter.webp)
 
 이러한 아이디어에서 중요한 건 결국 성능 테스트입니다.<br/>
 내가 생각해 낸 아이디어는 빠르거나 느리거나 한 결과를 도출하기 때문이죠.
