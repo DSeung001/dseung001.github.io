@@ -123,7 +123,7 @@ class CLIPInferenceService:
 
 if __name__ == "__main__":
     clip_service = CLIPInferenceService()
-    sample_image_path = "./anime.jpg"
+    sample_image_path = "./image/anime-search-sample.webp"
 
     queries = [
         "비가 내리는 우울한 장면",
@@ -151,7 +151,7 @@ if __name__ == "__main__":
         print(f"{i + 1}. Score: {score.item():.4f} -> Query: '{query}'")
 ```
 아래 이미지로 임베딩해 돌려봤습니다.
-![anime.jpg](./anime.jpg)
+![나무 방 안에서 침대에 누운 인물과 흰 옷을 입은 인물들이 있는 애니메이션 장면](./image/anime-search-sample.webp)
 결과는 다음과 같죠… 생각 이상으로 잘 못 찾는 모습을 보여줍니다. 이미지 해상도와 모델이 이미지를 나누는 패치(픽셀) 단위의 영향 때문일 가능성이 큽니다.
 ```bash
 Loading model 'clip-ViT-L-14' into memory...

@@ -149,7 +149,7 @@ pthread_mutex_lock(L1);
 ```
 
 다음 그림처럼 서로의 자원을 끊임없이 요구하게 됩니다.
-![deadlock](/posts/2026/05/06/ostep-concurrency-32-concurrency-bugs/deadlock.png)
+![Thread 1은 Lock L1을 쥐고 Lock L2를 기다리며, Thread 2는 Lock L2를 쥐고 Lock L1을 기다린다](./image/thread-deadlock-cycle.webp)
 
 
 ### Why Do Deadlocks Occur?
@@ -326,7 +326,7 @@ void insert(int value) {
 스케줄러는 `T1`, `T2`가 동시에 실행되지 않는 한 교착 상태가 발생할 수 없다는 것을 계산할 수 있고, 다음은 그런 스케줄 중 하나입니다.
 
 `T3`는 `T1`, `T2`와 겹쳐 실행될 수 있기 때문에 다음과 같은 스케줄링이 가능합니다.
-![schedule1](./schedule1.png)
+![CPU 1에서 T4가 실행되고, CPU 2에서 T1 다음 T2와 T3가 이어진다](./image/schedule-overlap-t4-t1-t2-t3.webp)
 
 여기서 조금 바꿔, `T3`도 `L1`, `L2`를 원한다고 해봅시다.
 
@@ -336,7 +336,7 @@ void insert(int value) {
 | L2   | yes | yes | yes | no |
 
 교착 상태가 발생하지 않게 다음처럼 스케줄링돼야 합니다.
-![schedule2](./schedule2.png)
+![CPU 1에서 T3 다음 T4가 실행되고, CPU 2에서 T1 다음 T2가 실행된다](./image/schedule-serialized-t3-t1-t2-t4.webp)
 하지만 위 스케줄링은 `T1`, `T2`, `T3`의 동시 실행을 보수적으로 제한하기 때문에 작업이 완료될 때까지 시간이 더 오래 걸릴 수 있습니다.
 그래서 이 시스템은 교착을 방지하지만, 그에 따른 비용으로 성능을 교환합니다.
 

@@ -85,18 +85,18 @@ GraphJet은 사용자와 트윗 사이의 실시간 `bipartite interaction graph
 > 딥러닝 장점: 인간의 신경망을 구성해 인간이 찾아내기 힘든 복잡한 패턴을 발견할 수 있고, 이를 통해 규칙을 세워 결과를 도출할 수 있다
 
 주된 내용은 수백만 영상을 한 번에 정밀 점수화하지 않고, 단계를 둘로 나눠 추천 데이터를 걸러내는 내용입니다.
-![YouTube 추천 구조: Candidate Generation과 Ranking 퍼널](./image/youtube-two-stage.png)
+![YouTube 추천 구조: Candidate Generation과 Ranking 퍼널](./image/youtube-two-stage.webp)
 
 이 구조는 처음 `Candidate Generation`으로 후보를 먼저 줄인 뒤, Ranking으로 남은 후보만 정밀하게 점수를 매기는 방식입니다. 그래서 이중 구조 (`Two-stage architecture`)로 불리죠.
 전체 데이터셋에서 바로 최종 결과물을 뽑는 게 아닌 가벼운 필터링을 앞에 둬서 미리 전처리 작업을 합니다. 그 후 필터링된 결과를 정밀하게 가중치를 매겨 추천하는 게 핵심이죠.
 
 다음 이미지가 처음에 `Candidate Generation`으로 1단계 작업입니다.
-![YouTube Candidate Generation 신경망: user vector와 nearest neighbor](./image/youtube-candidate-generation.png)
+![YouTube Candidate Generation 신경망: user vector와 nearest neighbor](./image/youtube-candidate-generation.webp)
 이를 통해 수백만 데이터를 수백 개 후보로 추려 줍니다. 이때 딥러닝 모델 활성화 함수인 ReLU(Rectified Linear Unit, 정류된 선형 유닛)에 시청 기록과 검색 벡터 정보를 넘겨서 처리합니다.
 > ReLU: 입력이 0보다 크면 그대로 출력하고, 0 이하면 0을 반환하는 딥러닝 활성화 함수로 사용자의 복잡한 취향을 빠르게 학습하고, 연관 없는 정보를 걸러내는 핵심 엔진을 담당
 
 다음 이미지는 1단계에서 걸러진 데이터를 다루는 2단계 작업인 `Ranking`입니다.
-![YouTube Ranking: 수백 개 후보에 video features를 붙여 수십 개로 줄이는 단계](./image/youtube-ranking.png)
+![YouTube Ranking: 수백 개 후보에 video features를 붙여 수십 개로 줄이는 단계](./image/youtube-ranking.webp)
 그 수백 개에 video features와 더 풍부한 신호를 붙여 수십 개로 줄이고 순서를 정합니다.<br/> 글에서 잡은 Retrieval → Ranking 큰 틀을 YouTube 용어로 대입해보면 `Retrieval`에 가까운 쪽이 `Candidate Generation`이 되고 `Ranking`이 됩니다.
 
 2016년 기준으로 유튜브는 1차로 시청 기록과 검색어, 사용자 정보를 토대로 1차 필터링을 거친 후 2차로 후보군 비디오 특징과 언어 체크, 영상 시청 시각 같은 메타데이터로 정밀히 추천 영상을 골랐다는 걸 알 수 있습니다.
@@ -105,7 +105,7 @@ GraphJet은 사용자와 트윗 사이의 실시간 `bipartite interaction graph
 Twitter 추천 시스템이 팔로우 그래프 기반 사용자 추천에서 실시간 행동 그래프 기반 콘텐츠 추천으로 진화하면서, 이를 처리하는 시스템 아키텍처도 Batch → Real-time으로 변화한 과정을 담고 있습니다.
 
 초기 2010년의 트위터는 유저 추천을 메인으로 삼았고, 아래 아키텍처처럼 WTF(Who to Follow) DB에 미리 적재된 데이터를 기반으로 특징을 가져와 사용자 추천군을 정했습니다.
-![Twitter WTF(Who to Follow) 아키텍처](./image/twitter-wtf-architecture.png)
+![Twitter WTF(Who to Follow) 아키텍처](./image/twitter-wtf-architecture.webp)
 
 여기서 WTF에 들어가는 후보군은 SALSA를 여러 번 돌려 만듭니다.
 > SALSA(Stochastic Approach for Link-Structure Analysis)는 팔로우 관계를 이분 그래프(bipartite graph, 두 종류 정점만 잇는 그래프)로 두고 링크를 따라가며 점수를 매기는 알고리즘
@@ -113,7 +113,7 @@ Twitter 추천 시스템이 팔로우 그래프 기반 사용자 추천에서 �
 그래프의 각 점인 vertex(정점)는 사용자 같은 노드를 가리키고, SALSA를 반복하면 양쪽 vertex마다 score(그 정점이 추천 후보로 얼마나 강한지를 나타내는 순위 점수)가 쌓입니다. 그 score가 높은 쪽이 추천 후보로 올라가는 식이죠. 이를 통해 다음과 같이 추천군을 정합니다.
 
 Twitter는 신뢰할 만한 사용자들을 Hub로 샘플링하고, 그들이 팔로우하는 추천 후보를 Authority로 해석해서 `SALSA`를 진행했습니다.
-![SALSA로 양쪽 vertex에 score가 쌓이는 추천 후보 생성](./image/twitter-wtf-salsa-recommendation.png)
+![SALSA로 양쪽 vertex에 score가 쌓이는 추천 후보 생성](./image/twitter-wtf-salsa-recommendation.webp)
 
 하지만 데이터가 커질수록 팔로우 관계가 아닌 다른 수많은 데이터들도 참고하고 싶어집니다.
 - Reply: 트윗에 답글을 남긴 행동
@@ -124,7 +124,7 @@ Twitter는 신뢰할 만한 사용자들을 Hub로 샘플링하고, 그들이 �
 - Interaction: 좋아요 등 위 항목 외의 기타 상호작용을 묶는 신호
 
 즉 단순한 팔로우 관계를 그래프로 삼는 게 아닌 여러 데이터를 사용하고 싶어져서 `RealGraph`를 채용합니다.
-![RealGraph와 Hadoop 기반 추천 파이프라인](./image/twitter-realgraph-recommendation-pipeline.png)
+![RealGraph와 Hadoop 기반 추천 파이프라인](./image/twitter-realgraph-recommendation-pipeline.webp)
 RealGraph에서 Candidate Generation으로 후보를 뽑고, Model Training으로 Follower Prediction Model을 만든 뒤 둘을 합쳐 Recommendations를 내는 파이프라인이 잡혀 이를 통해 Graph Algorithm에서 Data + ML Pipeline으로 발전합니다.
 - RealGraph: 팔로우 그래프에 Reply, Retweet, Mention 같은 행동 로그를 합쳐 HDFS 위에 쌓아 둔 복합 그래프. 정점은 사용자, 간선은 관계와 상호작용을 담는다
 - Candidate Generation: RealGraph 위에서 SALSA나 Personalized PageRank 같은 그래프 알고리즘으로 추천 후보를 먼저 줄이는 단계. YouTube의 Candidate Generation과 같은 역할이다
@@ -134,7 +134,7 @@ RealGraph에서 Candidate Generation으로 후보를 뽑고, Model Training으�
 이는 Hadoop batch 처리로 발생했고, 여기서 즉각적으로 적용하자는 니즈가 생깁니다.
 
 그래서 다음과 같이 GraphJet을 적용합니다.
-![GraphJet 배포 아키텍처: Kafka, GraphJet, ZooKeeper, Client](./image/twitter-graphjet-deployment-architecture.png)
+![GraphJet 배포 아키텍처: Kafka, GraphJet, ZooKeeper, Client](./image/twitter-graphjet-deployment-architecture.webp)
 
 > GraphJet: 사용자와 트윗의 상호작용을 메모리 위 이분 그래프로 유지하고 Random Walk 계열로 실시간 후보를 뽑는 Twitter의 실시간 추천 엔진
 
@@ -157,7 +157,7 @@ Kafka로 행동 이벤트를 받아 그래프를 갱신하고, Client가 추천�
 그래서 GraphJet으로 배치 지연을 줄이고, RealGraph로 상호작용 신호를 늘리는 쪽이 핵심이었죠.
 
 현재 공개된 다이어그램을 보면 그 위에 Home Mixer라는 오케스트레이션 계층으로 더 세분화되었습니다.
-![Home Mixer 파이프라인: Data부터 Timeline까지](./image/system-diagram.png)
+![Home Mixer 파이프라인: Data부터 Timeline까지](./image/system-diagram.webp)
 
 왼쪽부터 보면 파이프라인이 다음과 같이 이어집니다.
 
