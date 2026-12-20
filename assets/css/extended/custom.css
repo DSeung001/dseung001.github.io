@@ -1317,6 +1317,18 @@ body.dark .series-timeline__draft {
     border-radius: var(--radius);
 }
 
+/* 일반 마크다운 표가 본문 너비 100%를 채우되, 좁은 화면에서는 가로 스크롤을 유지한다. */
+.full-width-table {
+    overflow-x: auto;
+    margin-bottom: var(--content-gap);
+}
+
+.post-content .full-width-table table {
+    display: table;
+    width: 100%;
+    margin-bottom: 0;
+}
+
 .post-content table.spec-table {
     display: table;
     width: 100%;
