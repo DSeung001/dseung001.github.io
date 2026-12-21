@@ -1,6 +1,6 @@
 ---
 title: "[대규모 시스템 설계 기초] 처리율 제한 장치의 설계"
-date: 2026-12-20T17:17:00+09:00
+date: 2026-12-21T17:17:00+09:00
 categories: [ "System Design" ]
 series: [ "large-scale-system-design" ]
 tags: [ "처리율 제한", "Rate Limiter" ]
@@ -8,7 +8,7 @@ draft: true
 description: "대규모 시스템 설계 기초에서 처리율 제한 장치의 설계에 사용되는 알고리즘에 대해 이해하기"
 keywords: [ "처리율 제한 장치", "처리율 제한", "Rate Limiter", "대규모 시스템 설계" ]
 author: "DSeung001"
-lastmod: 2026-12-20T17:17:00+09:00
+lastmod: 2026-12-21T17:17:00+09:00
 ---
 
 ## 처리율 제한 장치
