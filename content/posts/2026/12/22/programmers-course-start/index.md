@@ -1,0 +1,100 @@
+---
+title: "[프로그래머스 단기 심화] 과정 시작"
+date: 2026-12-22T21:22:00+09:00
+categories: [ "Programmers" ]
+series: [ "programmers-short-term-advanced" ]
+tags: [ "백엔드", "과정 로그" ]
+draft: true
+description: "프로그래머스 백엔드 단기심화 레츠고"
+keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
+author: "DSeung001"
+lastmod: 2026-12-22T21:22:00+09:00
+---
+
+## 배경
+인프런에서 만난 멘토님을 통한 이력서 피드백에서 제가 가고 싶은 기업들에서는 서류 전형에서부터<br/>
+기술 키워드들로 필터링될 가능성이 다분히 높다고 하셨습니다.
+
+요즘은 Agent로도 필터링할 테니 키워드가 주는 영향력이 이전보다 더 강해지겠죠,<br/>
+이를 해결하고자 **프로그래머스 10기 백엔드 단기 심화 부트캠프를 수강**했습니다.
+
+## OT
+첫날은 오리엔테이션으로 앞으로 진행될 수업 방식에 대해서 설명해 주셨죠.<br/>
+
+```mermaid
+flowchart LR
+  study1["7일공부"] --> side["사이드프로젝트(쇼핑몰)"] --> study2["2일 공부"] --> final["파이널 프로젝트"]
+```
+
+여기서 흥미로운 점은 사이드 프로젝트에서 만난 팀이 파이널 때도 이어진다는 점으로 2달이라는 촉박한 시간에 합리적인 방안이라는 생각이 들었죠.
+
+되도록이면 배울 점이 많은 사람들과 함께 팀을 하고 싶었고 이를 위해선 우선 눈에 띄고 싶었습니다.
+
+이 자기소개 PR은 팀원 매칭을 하기 전에 서로를 알리는 시간으로 한 시간 정도가 주어졌는데요.<br/>
+정성스럽게 적은 게 효과가 있었습니다.
+
+> **보이십니까 압도적인 댓글량 30개, 첫 어그로는 성공적으로 잘 끈 거 같습니다.**
+
+![오리엔테이션 화상 회의 격자 화면. 참가자들이 동물 사진, 자기소개 문구, 발표 자료를 올려 두었고 일부 칸은 카메라가 꺼져 있다](./image/ot-participant-grid.webp)
+
+
+내용도 제 상황을 잘 단축해서 설명 후 목표, 니즈까지 잘 표현한 거 같습니다.
+
+![팀 매칭용 자기소개 글. 상단에 이제는 더 이상 진짜로 못 물러날 곳이 없다 밈이 있고, 저란 사람, 목적, 같이 팀 할 사람 구해요 항목이 이어진다](./image/team-matching-self-intro.webp)
+
+**무한도전**의 사진이 제 심정을 잘 표현하는 것 같습니다.. 아무튼 이렇게 OT가 끝이 났고
+
+## 1일차
+수업의 진행은 개념 설명 후 형상관리 도구를 이용한 라이브 코딩이 메인이었습니다.<br/>
+`Member`,`Post`,`PostComment`라는 정형화된 게시글 프로젝트로 시작하여 `Entity`, `Repository`, `Service`로 정리하는 모놀리식 전통적인 MVC 구조를 만든 뒤 차근차근 리팩토링하며 **MSA**로 분리할 수 있는 DDD를 적용하는 게 주된 내용이었죠.
+
+### 이벤트 분리
+구현 로직 중에 **활동점수** 개념이 있었습니다.<br/>
+글을 쓰거나 댓글을 달면 유저에 누적되는 점수였죠. 이 방식을 기존 방식으로 구현했을 때는 Post의 호출부와 Member의 선언부가 결합도가 높게 되는 구조였죠.
+
+```mermaid
+flowchart LR
+  postWrite["Post: 글 작성"] -->|"직접 호출"| memberScore["Member: 활동 점수 증가"]
+```
+
+**Spring 이벤트**를 적용하여 Post는 글이 작성 이벤트만을 만들고 Member가 그 이벤트를 핸들링하도록 합니다.<br/>
+이러면 이벤트에 발생 사실만을 알리므로 비즈니스 로직으로 생기는 결합도가 줄어들게 되죠.
+
+```mermaid
+flowchart LR
+  postWrite["Post: 글 작성"] -->|"PostCreatedEvent 발행"| springEvent["Spring 이벤트"]
+  springEvent -->|"수신"| memberScore["Member: 활동 점수 증가"]
+```
+
+이제 활동점수 정책이 바뀔 경우 Member의 점수 로직만을 수정하면 됩니다.
+
+### 폴더 분리
+폴더 구조를 기존에서 **In**,**App**,**Out**,**Domain**으로 분류합니다.
+- **In**: 변화의 시작점, 외부의 입력 신호에 따라서 어떠한 일을 시작하는 영역
+    - **Controller** : 외부의 입력 신호를 받아서 처리하는 영역
+    - **EventListener** : 이벤트를 받아서 처리하는 영역
+    - **Scheduler** : 스케줄러를 통해서 주기적으로 실행되는 영역
+- **App**: 파사드와 서비스가 존재하는 영역
+    - **Facade** : In의 클래스는 유즈케이스에 바로 접근할 수 없고 파사드를 통함
+    - **Usecase** : 비즈니스 로직을 구현하는 영역
+- **Domain**: 순수 비즈니스 로직을 구현하는 영역, 제약조건 등이 포함
+- **Out**: 변화의 결과를 외부에 반환하는 영역
+    - **Repository** : 데이터를 저장하고 조회하는 영역
+    - **ApiClient** : 외부 서비스와 연동하는 영역
+
+```mermaid
+flowchart TB
+  app[BackApplication]
+  app --> bc[boundedContext]
+  app --> shared[shared]
+  app --> global[global]
+  bc --> member[member]
+  bc --> post[post]
+  member --> memberIn[in]
+  member --> memberApp[app]
+  member --> memberDomain[domain]
+  member --> memberOut[out]
+  post --> postApp[app]
+  post --> postDomain[domain]
+  post --> postOut[out]
+```
