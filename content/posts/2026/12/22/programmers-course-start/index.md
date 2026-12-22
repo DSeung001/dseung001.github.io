@@ -4,7 +4,7 @@ date: 2026-12-22T21:22:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
 tags: [ "백엔드", "과정 로그" ]
-draft: true
+draft: false
 description: "프로그래머스 백엔드 단기심화 레츠고"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
 author: "DSeung001"
@@ -13,7 +13,7 @@ lastmod: 2026-12-22T21:22:00+09:00
 
 ## 배경
 인프런에서 만난 멘토님을 통한 이력서 피드백에서 제가 가고 싶은 기업들에서는 서류 전형에서부터<br/>
-기술 키워드들로 필터링될 가능성이 다분히 높다고 하셨습니다.
+기술 키워드들로 **필터링될 가능성이 다분히 높다고 하셨습니다.**
 
 요즘은 Agent로도 필터링할 테니 키워드가 주는 영향력이 이전보다 더 강해지겠죠,<br/>
 이를 해결하고자 **프로그래머스 10기 백엔드 단기 심화 부트캠프를 수강**했습니다.
@@ -57,7 +57,7 @@ flowchart LR
   postWrite["Post: 글 작성"] -->|"직접 호출"| memberScore["Member: 활동 점수 증가"]
 ```
 
-**Spring 이벤트**를 적용하여 Post는 글이 작성 이벤트만을 만들고 Member가 그 이벤트를 핸들링하도록 합니다.<br/>
+**Spring 이벤트**를 적용하여 Post는 글이 작성됐다는 이벤트만을 만들고 Member가 그 이벤트를 핸들링하도록 합니다.<br/>
 이러면 이벤트에 발생 사실만을 알리므로 비즈니스 로직으로 생기는 결합도가 줄어들게 되죠.
 
 ```mermaid
@@ -98,3 +98,5 @@ flowchart TB
   post --> postDomain[domain]
   post --> postOut[out]
 ```
+
+오늘 수업은 위 **이벤트 분리 + 폴더 계층화**로 모놀리식에서 **DDD 구조**에 가까워지는 법을 배웠습니다.
