@@ -75,7 +75,7 @@ flowchart LR
 ### 폴더 분리
 폴더도 기술 계층이 아니라 Bounded Context(업무 단위로 나눈 모델의 경계)를 기준으로 나눴습니다.
 
-`member`와 `post`는 각각 자기 모델만 책임지고 컨텍스트 사이에서 공유되는 값은 `shared`의 DTO와 이벤트로 정의합니다.<br/>
+`member`와 `post`는 각각 자기 모델만 책임지고 컨텍스트 사이에서 공유되는 값은 `shared`의 DTO와 이벤트로 정의합니다.
 주의점으로 MSA 구조에서 `shared`는 모든 프로젝트에 공통되므로 최대한 가볍게 유지하며 추가는 열려 있으나 삭제에는 주의를 요합니다.
 
 만약 `shared`에 많은 부담이 될 경우 `kafka`같은 아키텍쳐로 이벤트 스트리밍을 처리합니다.
@@ -120,12 +120,14 @@ flowchart TB
 ※ **모듈러 모놀리스**: 한 배포 단위 안에서 모듈 경계만 나눈 구조
 
 포스트 작성 로직 중에 아래 어노테이션을 사용했는데, 영속성과 트랜잭션과 엮인 부분이라 정리합니다.
-- `@TransactionalEventListener(phase = AFTER_COMMIT)`: 포스트 작성 트랜잭션이 커밋된 뒤에 이벤트 리스너를 실행
-- `@Transactional(propagation = Propagation.REQUIRES_NEW)`: 글 작성과 별개로 새 트랜잭션을 열어 활동점수를 커밋
+- `@TransactionalEventListener(phase = AFTER_COMMIT)`: 부모 트랜잭션 커밋 후에 이벤트 리스너를 실행
+- `@Transactional(propagation = Propagation.REQUIRES_NEW)`: 새 트랜잭션을 열어 변경 내용을 저장
 ```java
 @TransactionalEventListener(phase = AFTER_COMMIT)
 @Transactional(propagation = Propagation.REQUIRES_NEW)
 ```
+※ **영속성**: 애플리케이션이 종료되어도 데이터가 사라지지 않도록 DB에 저장 및 관리하는 성질 <br/>
+※ **영속성 컨텍스트**: 엔티티를 관리하는 논리적 공간으로 보통 스프링의 @Transactional 범위 안에서 동작하며 변경 사항 감지, 캐싱, 쓰기 지연 등을 담당함
 
 
 ## 2일차
