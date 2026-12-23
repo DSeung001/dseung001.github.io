@@ -1,5 +1,5 @@
 ---
-title: "[프로그래머스 단기 심화] 과정 시작"
+title: "[프로그래머스 단기 심화] 과정 시작 OT ~ 2일차"
 date: 2026-12-22T21:22:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
@@ -8,7 +8,7 @@ draft: false
 description: "프로그래머스 백엔드 단기심화 레츠고"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
 author: "DSeung001"
-lastmod: 2026-12-23T10:42:00+09:00
+lastmod: 2026-12-23T11:33:00+09:00
 ---
 
 ## 배경
@@ -146,3 +146,31 @@ public class RsData<T> {
 > **Q**: 중복 가입을 예외 대신 실패 결과 객체로만 반환하면 호출자의 처리와 트랜잭션 종료에 어떤 차이가 생길 수 있나요?
 
 > **A**: 중복 가입 시 결과 객체로만 반환하면 호출자가 결과 코드를 확인해야 성공과 실패를 구분할 수 있고, 예외가 없으면 트랜잭션은 롤백되지 않고 커밋됩니다.
+
+### 양방향 통신
+포스트 작성 시 활동 점수를 추가하는 로직은 포스트에서 멤버로 요청을 **단방향**으로 보내도 되었기에 스프링 이벤트로 처리해서 아웃바운드 영역을 나눈 걸 유지했습니다.
+
+```mermaid
+flowchart LR
+  postWrite["Post: 글 작성"] -->|"단방향 이벤트"| memberScore["Member: 활동 점수 증가"]
+```
+
+하지만 포스트 작성 즉시 **보안 팁 문장**을 받아야 하는 경우, 이게 멤버 영역에 종속되었다면 이를 해결하기 위해서 다른 영역을 **import** 해서 해결할 수 있지만 이는 다른 영역의 메서드를 부르게 되므로 **DDD** 방법론을 어기게 되죠.
+
+이를 위해 **HTTP API**로 **양방향 통신**을 할 수 있습니다.
+
+```mermaid
+flowchart LR
+  postWrite["Post: 글 작성"] -->|"HTTP API 요청"| memberTip["Member: 보안 팁 문장"]
+  memberTip -->|"HTTP API 응답"| postWrite
+```
+
+이를 위해서 **Controller**는 외부에서 요청을 받는 것이니 **In**에 추가하고 외부에 요청을 보내는 **MemberApiClient**를 `shared.member.out`에 넣어주면 Post 작성 시 HTTP 클라이언트를 통해 영역 침해 없이 데이터를 가져올 수 있습니다.
+
+```mermaid
+flowchart LR
+  postWrite["Post: 글 작성"] --> apiClient["MemberApiClient"]
+  apiClient -->|"HTTP 요청"| memberController["Member In: Controller"]
+  memberController --> memberTip["Member: 보안 팁 문장"]
+  memberTip -->|"HTTP 응답"| postWrite
+```
