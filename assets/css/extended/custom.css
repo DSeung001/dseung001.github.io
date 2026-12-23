@@ -1704,3 +1704,20 @@ body.dark .post-content a:not(.anchor):hover {
     transform: none;
     border: 1px solid var(--secondary);
 }
+
+/* 본문 인라인 코드는 본문 글꼴과 크기를 따르고 배경만 유지, 코드 블록은 고정폭 유지 */
+.post-content :not(pre) > code,
+.entry-content code,
+#searchResults code {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    padding: 2px 6px;
+}
+
+.post-content pre code,
+.post-content .highlight code {
+    font-family: monospace;
+    font-size: 0.78em;
+}
+
