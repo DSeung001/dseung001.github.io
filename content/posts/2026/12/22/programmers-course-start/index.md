@@ -191,8 +191,23 @@ flowchart LR
 - API 호출: 컨트롤러를 통해 HTTP 통신
 
 ### DB 분리
-MSA에서는 작업이 분리돼서 동시에 진행돼야 하는데 Member 테이블은 Member 로직에도 연동되지만, Post 작업에도 연동되므로 이를 위해서 Post에서 사용될 Member 정보만을 따로 복사해서 POST_MEMBER로 테이블을 가진다.
+**MSA**에서는 업무를 도메인 단위로 나눠 동시에 개발하는걸 가정합니다.<br/>
+Member 테이블은 Member 로직에도 연동되지만, Post 작업에도 연동되므로 이를 위해서 Post에서 사용될 Member 정보만을 따로 복사해서 POST_MEMBER로 테이블을 가지게 합니다.
+> 도메인 별로 DB를 따로 가진다는 전제
 
-여기서는 MSA가 추구하는 바를 위해 DB를 별도 서비스별로 가지는 걸 전제로 두지만 현실적인 비용 측면에서는 하나의 DB로 진행됩니다.
+이렇게 테이블을 중복으로 두는 이유는 엔티티 간 연관관계를 끊기 위해서입니다.<br/>
+Post 엔티티가 Member 엔티티를 `@ManyToOne`, `@OneToMany` 같은 연관관계로 직접 참조하면 두 도메인이 묶여서 패키지를 분리할 수 없었죠. 
+그래서 Post 도메인 안에 필요한 회원 정보만 담은 POST_MEMBER를 둬 Post가 참조하게 만들어서 해결합니다.
 
+대신 원본 Member 정보가 바뀌면 POST_MEMBER도 이벤트 등으로 동기화하기에 관리 비용과 잠깐의 데이터 불일치는 감수해야 합니다.
+
+```mermaid
+flowchart LR
+  memberUpdate["Member: 회원 정보 수정"] --> memberTable[("MEMBER")]
+  memberUpdate -->|"MemberModifiedEvent 발행"| listener["Post: 이벤트 수신"]
+  listener -->|"필요한 정보만 복사"| postMember[("POST_MEMBER")]
+  post["Post: 글 조회 및 작성"] -->|"참조"| postMember
+```
+
+여기서는 MSA가 추구하는 바를 위해 DB를 별도 서비스별로 가지는 걸 전제로 두지만 현실적인 비용 측면에서는 하나의 DB로 진행이 주로 되죠.
 > 들으면서도 비용 측면이 신경 쓰였는데, MSA의 방법론 중 하나라고만 알아 둬야겠습니다.
