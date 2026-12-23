@@ -8,7 +8,7 @@ draft: false
 description: "프로그래머스 백엔드 단기심화 레츠고"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
 author: "DSeung001"
-lastmod: 2026-12-22T21:22:00+09:00
+lastmod: 2026-12-23T10:42:00+09:00
 ---
 
 ## 배경
@@ -46,7 +46,8 @@ flowchart LR
 
 ## 1일차
 수업의 진행은 개념 설명 후 형상관리 도구를 이용한 라이브 코딩이 메인이었습니다.<br/>
-`Member`,`Post`,`PostComment`라는 정형화된 게시글 프로젝트로 시작하여 `Entity`, `Repository`, `Service`로 정리하는 모놀리식 전통적인 MVC 구조를 만든 뒤 차근차근 리팩토링하며 **MSA**로 분리할 수 있는 DDD를 적용하는 게 주된 내용이었죠.
+
+`Member`,`Post`,`PostComment`라는 정형화된 게시글 프로젝트로 시작하여 `Entity`, `Repository`, `Service`로 정리하는 모놀리식 전통적인 MVC 구조를 만든 뒤 차근차근 리팩토링하며 **MSA**로 분리할 수 있는 형태로 만들기 위해 **DDD 방법론**을 프로젝트에 점진적으로 적용해보는 과정을 해보는 겁니다.
 
 ### 이벤트 분리
 구현 로직 중에 **활동점수** 개념이 있었습니다.<br/>
@@ -113,3 +114,35 @@ flowchart TB
 
 아직은 하나의 애플리케이션 안에서 모듈만 나눈 모듈러 모놀리스입니다.<br/>
 ※ **모듈러 모놀리스**: 한 배포 단위 안에서 모듈 경계만 나눈 구조
+
+포스트 작성 로직 중에 아래 어노테이션을 사용했는데, 영속성과 트랜잭션과 엮인 부분이라 정리합니다.
+- `@TransactionalEventListener(phase = AFTER_COMMIT)`은 포스트 작성 트랜잭션이 커밋된 뒤에 이벤트 리스너를 실행합니다.
+- `@Transactional(propagation = Propagation.REQUIRES_NEW)`는 글 작성과 별개로 새 트랜잭션을 열어 활동점수를 커밋합니다.
+```java
+@TransactionalEventListener(phase = AFTER_COMMIT)
+@Transactional(propagation = Propagation.REQUIRES_NEW)
+```
+
+
+## 2일차 
+
+### RsData(응답 객체)
+RsData로 응답 타입을 재네릭으로 감싸는 모듈 추가
+```java
+@AllArgsConstructor
+@Getter
+public class RsData<T> {
+    private final String resultCode;
+    private final String msg;
+    private final T data;
+
+    public RsData(String resultCode, String msg) {
+        this(resultCode, msg, null);
+    }
+}
+```
+미들웨어로 응답 타입을 묶는 것보다 커스터마이징이 더 용이하다는 장점이 있으며 통일성을 추구할 때 미들웨어를 고려하게 되지만, 주로 현업에서는 둘을 혼합해서 사용하죠
+
+> **Q**: 중복 가입을 예외 대신 실패 결과 객체로만 반환하면 호출자의 처리와 트랜잭션 종료에 어떤 차이가 생길 수 있나요?
+
+> **A**: 중복 가입 시 결과 객체로만 반환하면 호출자가 결과 코드를 확인해야 성공과 실패를 구분할 수 있고, 예외가 없으면 트랜잭션은 롤백되지 않고 커밋됩니다.
