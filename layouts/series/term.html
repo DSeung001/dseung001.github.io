@@ -34,6 +34,12 @@
       <dt>글 수</dt>
       <dd>{{ $total }}</dd>
     </div>
+    {{- if and (gt $total 0) (.Param "ShowPageViews" | default site.Params.ShowPageViews | default false) site.Params.seo.goatcounter }}
+    <div id="series-views-wrap" hidden>
+      <dt>조회수</dt>
+      <dd id="series-views-value">…</dd>
+    </div>
+    {{- end }}
     {{- with $first }}
     <div>
       <dt>시작</dt>
@@ -47,6 +53,9 @@
     </div>
     {{- end }}
   </dl>
+  {{- if and (gt $total 0) (.Param "ShowPageViews" | default site.Params.ShowPageViews | default false) site.Params.seo.goatcounter }}
+  {{- partial "series_page_views.html" . -}}
+  {{- end }}
 
   {{- if and (eq .Kind `term`) (.Param "ShowRssButtonInSectionTermList") }}
   {{- with .OutputFormats.Get "rss" }}

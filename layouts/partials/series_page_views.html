@@ -1,0 +1,59 @@
+{{- if and site.Params.seo.goatcounter (hugo.IsProduction | or (eq site.Params.env "production")) -}}
+{{- $paths := slice -}}
+{{- range .RegularPages -}}
+{{- $paths = $paths | append .RelPermalink -}}
+{{- end -}}
+{{- if gt (len $paths) 0 -}}
+<script>
+(function () {
+  var wrap = document.getElementById("series-views-wrap");
+  var el = document.getElementById("series-views-value");
+  if (!wrap || !el) return;
+
+  var paths = {{ $paths | jsonify | safeJS }};
+  if (!paths || !paths.length) {
+    wrap.remove();
+    return;
+  }
+
+  wrap.hidden = false;
+
+  function hideSeriesViews() {
+    wrap.remove();
+  }
+
+  function parseCount(raw) {
+    if (raw === null || raw === undefined) return null;
+    var digits = String(raw).replace(/[^\d]/g, "");
+    if (!digits) return null;
+    var parsed = parseInt(digits, 10);
+    return isNaN(parsed) ? null : parsed;
+  }
+
+  var base = "https://{{ site.Params.seo.goatcounter }}.goatcounter.com/counter/";
+
+  function fetchCount(path) {
+    return fetch(base + encodeURIComponent(path) + ".json").then(function (res) {
+      if (res.status === 404) return 0;
+      if (!res.ok) throw new Error("status " + res.status);
+      return res.json().then(function (data) {
+        var count = parseCount(data && data.count);
+        if (count === null) throw new Error("invalid count");
+        return count;
+      });
+    });
+  }
+
+  Promise.all(paths.map(fetchCount))
+    .then(function (counts) {
+      var total = 0;
+      for (var i = 0; i < counts.length; i++) {
+        total += counts[i];
+      }
+      el.textContent = total.toLocaleString("ko-KR");
+    })
+    .catch(hideSeriesViews);
+})();
+</script>
+{{- end -}}
+{{- end -}}

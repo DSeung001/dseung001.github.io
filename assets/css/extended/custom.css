@@ -397,6 +397,10 @@ html.cursor-follower-off #cursor-ink-trail {
     border-radius: var(--radius);
 }
 
+.series-hero__stats div[hidden] {
+    display: none;
+}
+
 .series-hero__stats dt {
     color: var(--secondary);
     font-size: 12px;
