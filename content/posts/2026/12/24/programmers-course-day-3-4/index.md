@@ -8,7 +8,7 @@ draft: true
 description: "프로그래머스 백엔드 단기심화 3~4일차 정리기"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
 author: "DSeung001"
-lastmod: 2026-12-24T12:19:00+09:00
+lastmod: 2026-12-24T12:55:00+09:00
 ---
 
 ## 3일차
@@ -45,16 +45,83 @@ flowchart LR
 
 > 도메인 상 회원과 지갑이 1:1이도록 PK를 걸었지만 제약조건이 `@OneToOne`이 아닌 이유는 JPA의 **지연 로딩 문제**를 피하기 위함으로 정리할 수 있습니다.
 
-양방향 `@OneToOne`에서는 `FK`(`CASH_WALLET.HOLDER_ID`)가 없는 쪽에서는 연관 객체 존재 여부를 알 수 없어 결국 조회를 하게 되고 지연 로딩이 깨집니다.
+양방향 `@OneToOne`에서는 `FK`(`CASH_WALLET.HOLDER_ID`)가 없는 쪽에서는 연관 객체 존재 여부를 알 수 없어 결국 조회를 하게 되고 지연 로딩이 깨집니다.<br/>
 그래서 DB의 공유 PK로 1:1을 보장하고 JPA 매핑은 `@ManyToOne`으로 둔 것이었죠.<br/>
 ※ **LAZY Loading**: 연관관계의 값을 사용할 때 데이터를 접근해서 가져옴
 
-또 이 구조의 좋은 점은 확장도 고려해볼 수 있겠네요. 나중에 지갑이 세분화돼서 포인트별, 통화별로 나눠진다면 공유 `PK`만 분리하면 되기 때문에 좋은 구조로 보입니다.
+또 이 구조의 좋은 점은 확장도 고려해 볼 수 있겠네요. 나중에 지갑이 세분화돼서 포인트별, 통화별로 나눠진다면 공유 `PK`만 분리하면 되기 때문에 좋은 구조로 보입니다.
 
 ### 연쇄 이벤트
-회원 가입 이벤트가 발생하면 `Cash`는 회원 동기화와 지갑 생성을 한 번에 처리하지 않고, 회원 동기화 후 다시 이벤트를 발행해 지갑을 생성합니다.
+회원 가입 이벤트가 발생하면 `Cash`는 회원 동기화와 지갑 생성을 한 번에 처리하지 않고 회원 동기화한 뒤 체크한 뒤에 이벤트를 발행해 지갑을 생성합니다.
+
+```mermaid
+flowchart LR
+  joined["MemberJoinedEvent"] --> sync["Cash: syncMember()"]
+  modified["MemberModifiedEvent"] --> sync
+  sync -->|"신규 회원일 때만 <br/>CashMemberCreatedEvent 발행"| wallet["Cash: createWallet()"]
+```
+
+이제 **신규 회원일 때만** 이벤트를 발행한다는 점입니다. 이전처럼 활동점수로 회원 정보가 수정될 때마다 지갑 생성 이벤트가 나가면 문제가 생기기 때문이죠.
+
+```java
+boolean isNew = !cashMemberRepository.existsById(member.getId());
+// ... CashMember 저장
+if (isNew) {
+    eventPublisher.publish(new CashMemberCreatedEvent(new CashMemberDto(_member)));
+}
+```
+
+`save`이니 업데이트문이므로 괜찮지 않을까 생각했지만 반복되는 이벤트 중에 신규 객체가 이전 값이랑 동기화되지 않고 차이가 발생할 경우 그 데이터를 덮어씌우는 문제가 발생할 수 있죠.
 
 ### Support 분리
-Support 개념은 강사님이 지은 이름으로 App 계층에서 공통되는 로직이라고 보시면 됩니다.
+`UseCase`가 늘어나면서 `App` 계층에 `Support` 층을 추가했습니다.
+
+다시금 체크를 하면
+- **Facade**: 모듈의 단일 진입점으로 트랜잭션 경계(`@Transactional`, 조회는 `readOnly`)를 잡고 로직은 위임
+- **UseCase**: 회원 동기화, 지갑 생성처럼 하나의 비즈니스 흐름을 실행
+- **Support**: 여러 UseCase가 공통으로 쓰며 사용이 잦은 조회 같은 기능을 모음
+
+```mermaid
+flowchart LR
+  inLayer["In: EventListener, DataInit"] --> facade["CashFacade"]
+  facade --> syncUseCase["CashSyncMemberUseCase"]
+  facade --> walletUseCase["CashCreateWalletUseCase"]
+  facade --> support["CashSupport"]
+  syncUseCase --> outLayer["Out: Repository"]
+  walletUseCase --> outLayer
+  support --> outLayer
+```
+
+이제 Facade는 단일 진입점으로서 역할하며 실제 로직은 UseCase와 Support에 맡겨 최대한 간결하게 유지합니다.
+
+### 입출금과 CashLog
+지갑의 잔액 같은 값은 직접 수정하지 않고 `credit`(입금)과 `debit`(출금) 메서드로만 조정하며 바뀔 때마다 `CashLog`를 남깁니다.
+
+아래처럼 `오버로딩`으로 사용성을 늘린 게 흥미로워 가져와 봅니다.
+```java
+public void credit(long amount, CashLog.EventType eventType, String relTypeCode, int relId) {
+    balance += amount;
+    addCashLog(amount, eventType, relTypeCode, relId);
+}
+public void credit(long amount, CashLog.EventType eventType, BaseEntity rel) {
+    credit(amount, eventType, rel.getModelTypeCode(), rel.getId());
+}
+public void credit(long amount, CashLog.EventType eventType) {
+    credit(amount, eventType, holder);
+}
+```
+
+로그는 지갑에 종속되므로 `Wallet`에서 영속성 전이를 설정했습니다.
+
+```java
+@OneToMany(mappedBy = "wallet", cascade = {PERSIST, REMOVE}, orphanRemoval = true)
+private List<CashLog> cashLogs = new ArrayList<>();
+```
+
+- **PERSIST**: 부모를 저장할 때 자식도 함께 저장
+- **REMOVE**: 부모를 삭제할 때 자식도 함께 삭제
+- **orphanRemoval**: 부모 컬렉션에서 빠진 자식을 고아 데이터로 봐 제거
+
+`credit`으로 `cashLogs`에 로그를 추가하기만 하면 로그의 `save()` 작업 없이도 변경 감지와 PERSIST 전이로 잔액 `UPDATE`와 로그 `INSERT`를 묶을 수 있죠.
 
 ## 4일차
