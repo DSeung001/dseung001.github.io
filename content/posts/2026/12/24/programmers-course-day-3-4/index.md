@@ -8,7 +8,7 @@ draft: true
 description: "프로그래머스 백엔드 단기심화 3~4일차 정리. Cash 지갑과 원장, Market 컨텍스트의 장바구니와 주문 스냅샷 설계를 정리한다."
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷" ]
 author: "DSeung001"
-lastmod: 2026-12-24T18:24:00+09:00
+lastmod: 2026-12-24T18:58:00+09:00
 ---
 
 ## 3일차
@@ -147,6 +147,70 @@ flowchart TB
   cart -->|"장바구니 조회"| cartItem
 ```
 
-지금은 포스트와 상품 등록이 카트로 이어지고 카트에서 주문으로 이어지는 구조가 패키지와 DB 관계를 분리하면서 할 수 있는 지에 중점을 두고 진행했습니다
+회원 복제와 장바구니 자동 생성은 앞에서 본 Cash의 연쇄 이벤트와 같은 패턴입니다.<br/>
+이를 더 디테일하게 보면
 
-> **MSA + DDD**라는 컨샙에 맞춰 진행
+### Post를 상품으로 가져오기
+`Market`에서 팔 상품은 `Post`의 글을 바탕으로 합니다.(상품이 글인 서비스)<br/>
+`Market`이 `Post` 엔티티나 리포지토리에 직접 접근하면 그건 컨텍스트 경계가 무너뜨리므로 [2일차 글](../../22/programmers-course-start/#양방향-통신)에서 다룬 방식처럼 `PostApiClient`로 `/api/v1/post/posts`를 호출해 글 목록을 받아 오도록 합니다.
+
+```mermaid
+flowchart LR
+  marketInit["MarketDataInit"] --> apiClient["PostApiClient"]
+  apiClient -->|"HTTP GET"| postApi["/api/v1/post/posts"]
+  postApi -->|"PostDto 목록"| product["Product 생성"]
+```
+
+현재 상태의 응답 값이 필요한 작업이므로 `HTTP` 요청으로 처리했죠.
+
+### 장바구니는 참조, 주문은 복제
+장바구니와 주문의 읽기 전략은 다르게 적용합니다.<br/>
+아직 결제 전인 장바구니는 상품 가격이 바뀌면 적용돼야 하지만 주문은 주문 시점의 값을 그대로 복제해야 하죠,
+
+```java
+// 주문에 상품 값 복제
+public void addItem(Product product) {
+    OrderItem orderItem = new OrderItem(
+            this,
+            product,
+            product.getName(),
+            product.getPrice(),
+            product.getSalePrice()
+    );
+
+    items.add(orderItem);
+
+    price += product.getPrice();
+    salePrice += product.getSalePrice();
+}
+```
+
+이는 나중에 상품 가격이나 수수료 정책이 바뀌어도 주문 당시의 금액이 남아야 하는 특징 때문입니다.
+
+### 스프링에서 걸린 지점
+`Post` 조회 API를 붙이는 과정에서 `open-in-view: false` 옵션이 중요해졌는데요.<br/>
+※ **OSIV**(Open Session In View): 영속성 컨텍스트를 HTTP 응답이 끝날 때까지 열어 두는 설정
+
+이 프로젝트는 `OSIV`가 꺼져 있어서 트랜잭션이 끝나면 영속성 컨텍스트도 함께 닫힙니다.<br/>
+컨트롤러에서 `new PostDto(post)`를 만들 때 `post.getAuthor()`처럼 지연 로딩 필드를 읽으므로 트랜잭션을 어디에 거느냐에 따라 결과가 갈리게 되는 부분을 주의해야 합니다.
+
+| 구분 | Facade에만 `@Transactional` | Controller에도 `@Transactional` |
+| --- | --- | --- |
+| 트랜잭션 범위 | 조회가 끝나는 시점까지 | 조회부터 DTO 변환까지 |
+| Facade 반환 후 | 영속성 컨텍스트가 닫힘 | 컨트롤러 트랜잭션이 유지됨 |
+| `post.getAuthor()` | `LazyInitializationException` | 지연 로딩으로 조회 가능 |
+
+```java
+@GetMapping
+@Transactional(readOnly = true)
+public List<PostDto> getItems() {
+    return postFacade
+            .findByOrderByIdDesc()
+            .stream()
+            .map(PostDto::new)
+            .toList();
+}
+```
+
+그래서 지연 로딩 필드가 있기 때문에 컨트롤러에서 `@Transactional(readOnly = true)`를 통해 DTO 변환까지 트랜잭션을 늘리는 방안을 적용했습니다.<br/>
+또 `Facade`의 `@Transactional`은 기본 전파 속성(`REQUIRED`)이라, 컨트롤러에서 연 트랜잭션에 합쳐지죠.
