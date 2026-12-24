@@ -8,7 +8,7 @@ draft: true
 description: "프로그래머스 백엔드 단기심화 3~4일차 정리. Cash 지갑과 원장, Market 컨텍스트의 장바구니와 주문 스냅샷 설계를 정리한다."
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷" ]
 author: "DSeung001"
-lastmod: 2026-12-24T18:58:00+09:00
+lastmod: 2026-12-24T19:04:00+09:00
 ---
 
 ## 3일차
@@ -31,10 +31,11 @@ flowchart LR
 이를 통해 또 언급 가능한 개념으로는 SOLID의 개방 폐쇄 원칙을 따르는 구조기도 하네요.
 
 ### Cash 식별자 효율화
-`Cash` 패키지는 `Member`의 식별자와 동일한 식별자를 `PK`로 합니다.<br/>
+`Wallet`은 `Member`의 식별자와 동일한 식별자를 `PK`로 합니다.<br/>
 이렇게 식별자를 맞춘 이유는 회원의 ID로 쉽게 지갑을 찾을 수 있고 회원에 지갑이 2개 생기는 것 또한 `PK 제약조건`으로 막을 수 있기 때문입니다.
 
-다만 `save()`는 ID가 채워진 엔티티를 `UPDATE`로 처리해서 덮어씌우는 문제는 아래 연쇄 이벤트에서 다룹니다.
+다만 ID가 채워진 엔티티를 `save()`하면 `INSERT`가 아니라 `UPDATE`로 처리됩니다.<br/>
+그래서 같은 회원으로 지갑을 다시 저장하면 PK 중복으로 실패하지 않고 기존 지갑을 덮어쓸 수 있습니다. 이 문제는 아래 연쇄 이벤트에서 이어서 다룹니다.
 
 ```mermaid
 flowchart LR
@@ -64,7 +65,8 @@ flowchart LR
   sync -->|"신규 회원일 때만 <br/>CashMemberCreatedEvent 발행"| wallet["Cash: createWallet()"]
 ```
 
-이제 **신규 회원일 때만** 이벤트를 발행한다는 점입니다. 이전처럼 활동점수로 회원 정보가 수정될 때마다 지갑 생성 이벤트가 나가면 문제가 생기기 때문이죠.
+이제 **신규 회원일 때만** 이벤트를 발행합니다.<br/>
+이전과 같이 활동점수로 회원 정보가 수정될 때도 `syncMember()`는 호출되지만, 이미 있는 회원이면 지갑 생성 이벤트를 내지 않습니다.
 
 ```java
 boolean isNew = !cashMemberRepository.existsById(member.getId());
@@ -74,7 +76,9 @@ if (isNew) {
 }
 ```
 
-`save`이니 업데이트문이므로 괜찮지 않을까 생각했지만 반복되는 이벤트 중에 신규 객체가 이전 값이랑 동기화되지 않고 차이가 발생할 경우 그 데이터를 덮어씌우는 문제가 발생할 수 있죠.
+수정 때마다 지갑 생성 이벤트가 나가면 `createWallet()`이 다시 호출됩니다.<br/>
+앞에서 본 것처럼 `Wallet`은 이미 있으므로 `save()`가 기존 지갑을 `UPDATE`로 덮어쓸 수 있습니다.<br/>
+그래서 신규 회원일 때만 `CashMemberCreatedEvent`를 발행해 지갑이 다시 만들어지지 않게 막습니다.
 
 ### Support 분리
 `UseCase`가 늘어나면서 `App` 계층에 `Support` 층을 추가했습니다.
@@ -147,8 +151,7 @@ flowchart TB
   cart -->|"장바구니 조회"| cartItem
 ```
 
-회원 복제와 장바구니 자동 생성은 앞에서 본 Cash의 연쇄 이벤트와 같은 패턴입니다.<br/>
-이를 더 디테일하게 보면
+회원 복제와 장바구니 자동 생성은 앞에서 본 Cash의 연쇄 이벤트와 같은 패턴입니다.
 
 ### Post를 상품으로 가져오기
 `Market`에서 팔 상품은 `Post`의 글을 바탕으로 합니다.(상품이 글인 서비스)<br/>
@@ -165,9 +168,23 @@ flowchart LR
 
 ### 장바구니는 참조, 주문은 복제
 장바구니와 주문의 읽기 전략은 다르게 적용합니다.<br/>
-아직 결제 전인 장바구니는 상품 가격이 바뀌면 적용돼야 하지만 주문은 주문 시점의 값을 그대로 복제해야 하죠,
+아직 결제 전인 장바구니는 상품 가격이 바뀌면 적용돼야 하지만 주문은 주문 시점의 값을 그대로 복제해야 하죠.
 
 ```java
+// 장바구니에 상품 추가
+// 장바구니는 Product만 참조
+public void addItem(Product product) {
+    CartItem cartItem = new CartItem(this, product);
+    this.getItems().add(cartItem);
+    this.itemsCount++;
+}
+```
+
+`CartItem`에는 상품명이나 가격이 없고 `Product`만 있습니다.<br/>
+그래서 장바구니를 조회할 때 상품의 현재 가격을 따라갑니다.
+
+```java
+// 주문에 상품 추가
 // 주문에 상품 값 복제
 public void addItem(Product product) {
     OrderItem orderItem = new OrderItem(
@@ -185,7 +202,15 @@ public void addItem(Product product) {
 }
 ```
 
-이는 나중에 상품 가격이나 수수료 정책이 바뀌어도 주문 당시의 금액이 남아야 하는 특징 때문입니다.
+`OrderItem`은 생성 시점에 `productName`, `price`, `salePrice`를 복사합니다.<br/>
+이러면 정산 비율도 주문 당시 값으로 남게 되죠.
+
+```java
+// 실제 정산 금액
+private double payoutRate = MarketPolicy.PRODUCT_PAYOUT_RATE;
+```
+
+이는 나중에 상품 가격이나 수수료 정책이 바뀌어도 주문 당시의 금액과 정산 비율이 남아야 하는 특징 때문입니다.
 
 ### 스프링에서 걸린 지점
 `Post` 조회 API를 붙이는 과정에서 `open-in-view: false` 옵션이 중요해졌는데요.<br/>
@@ -213,4 +238,4 @@ public List<PostDto> getItems() {
 ```
 
 그래서 지연 로딩 필드가 있기 때문에 컨트롤러에서 `@Transactional(readOnly = true)`를 통해 DTO 변환까지 트랜잭션을 늘리는 방안을 적용했습니다.<br/>
-또 `Facade`의 `@Transactional`은 기본 전파 속성(`REQUIRED`)이라, 컨트롤러에서 연 트랜잭션에 합쳐지죠.
+`Facade`의 `@Transactional`은 기본 전파 속성(`REQUIRED`)이라, 컨트롤러에서 연 트랜잭션에 합쳐지게 되므로 컨트롤러에서 신경 쓰지 않아도 됩니다.
