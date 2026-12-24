@@ -5,10 +5,10 @@ categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
 tags: [ "백엔드", "과정 로그" ]
 draft: true
-description: "프로그래머스 백엔드 단기심화 3~4일차 정리기"
-keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
+description: "프로그래머스 백엔드 단기심화 3~4일차 정리. Cash 지갑과 원장, Market 컨텍스트의 장바구니와 주문 스냅샷 설계를 정리한다."
+keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷" ]
 author: "DSeung001"
-lastmod: 2026-12-24T12:55:00+09:00
+lastmod: 2026-12-24T18:24:00+09:00
 ---
 
 ## 3일차
@@ -127,4 +127,26 @@ private List<CashLog> cashLogs = new ArrayList<>();
 
 `credit`으로 `cashLogs`에 로그를 추가하기만 하면 로그의 `save()` 작업 없이도 변경 감지와 PERSIST 전이로 잔액 `UPDATE`와 로그 `INSERT`를 묶을 수 있죠.
 
-## 4일차
+### 쇼핑몰 도메인 붙이기
+해당 단기 심화과정은 쇼핑몰이 주제입니다.<br/>
+그래서 `Market` 컨텍스트를 새로 만들어 상품, 장바구니, 주문으로 이어지는 쇼핑몰의 메인 기능들을 붙였죠.
+
+```mermaid
+flowchart TB
+  subgraph eventFlow ["이벤트: 회원과 장바구니 준비"]
+    join["MemberJoinedEvent"] --> sync["MarketMember 동기화"]
+    sync -->|"신규만"| cart["Cart 생성"]
+  end
+
+  subgraph initFlow ["MarketDataInit: 쇼핑몰 흐름 재현"]
+    postApi["Post API 조회<br/>(PostApiClient.getItems)"] -->|"makeBaseProducts"| product["Product 생성"]
+    product -->|"makeBaseCartItems<br/>cart.addItem()"| cartItem["CartItem<br/>(Product 참조)"]
+    cartItem -->|"makeBaseOrders<br/>createOrder()"| orderItem["OrderItem<br/>(현재 가격 정산비율 복제)"]
+  end
+
+  cart -->|"장바구니 조회"| cartItem
+```
+
+지금은 포스트와 상품 등록이 카트로 이어지고 카트에서 주문으로 이어지는 구조가 패키지와 DB 관계를 분리하면서 할 수 있는 지에 중점을 두고 진행했습니다
+
+> **MSA + DDD**라는 컨샙에 맞춰 진행
