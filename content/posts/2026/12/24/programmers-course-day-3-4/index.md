@@ -34,16 +34,19 @@ flowchart LR
 `Cash` 패키지는 `Member`의 식별자와 동일한 식별자를 `PK`로 합니다.<br/>
 이렇게 식별자를 맞춘 이유는 회원의 ID로 쉽게 지갑을 찾을 수 있고 회원에 지갑이 2개 생기는 것 또한 `PK 제약조건`으로 막을 수 있기 때문입니다.
 
+다만 `save()`는 ID가 채워진 엔티티를 `UPDATE`로 처리해서 덮어씌우는 문제는 아래 연쇄 이벤트에서 다룹니다.
+
 ```mermaid
 flowchart LR
   memberId["회원 ID 4"] --> findById["walletRepository.findById(4)"]
   findById --> wallet["CASH_WALLET PK=4"]
-  secondWallet["같은 회원 지갑 추가"] -->|"PK 중복"| reject["생성 실패"]
+  secondWallet["같은 ID로 지갑 저장"] -->|"INSERT"| reject["PK 중복으로 실패"]
+  secondWallet -->|"save는 update"| overwrite["기존 지갑 덮어씀"]
 ```
 
-이 패키지를 만들면서 흥미로운 부분은 <u>`@ManyToOne` 제약조건이었습니다.</u><br/>
+이 패키지를 만들면서 흥미로운 부분은 <u>`@ManyToOne` 매핑이었습니다.</u><br/>
 
-> 도메인 상 회원과 지갑이 1:1이도록 PK를 걸었지만 제약조건이 `@OneToOne`이 아닌 이유는 JPA의 **지연 로딩 문제**를 피하기 위함으로 정리할 수 있습니다.
+> 도메인 상 회원과 지갑이 1:1이도록 PK를 걸었지만 매핑이 `@OneToOne`이 아닌 이유는 JPA의 **지연 로딩 문제**를 피하기 위함으로 정리할 수 있습니다.
 
 양방향 `@OneToOne`에서는 `FK`(`CASH_WALLET.HOLDER_ID`)가 없는 쪽에서는 연관 객체 존재 여부를 알 수 없어 결국 조회를 하게 되고 지연 로딩이 깨집니다.<br/>
 그래서 DB의 공유 PK로 1:1을 보장하고 JPA 매핑은 `@ManyToOne`으로 둔 것이었죠.<br/>
@@ -79,7 +82,7 @@ if (isNew) {
 다시금 체크를 하면
 - **Facade**: 모듈의 단일 진입점으로 트랜잭션 경계(`@Transactional`, 조회는 `readOnly`)를 잡고 로직은 위임
 - **UseCase**: 회원 동기화, 지갑 생성처럼 하나의 비즈니스 흐름을 실행
-- **Support**: 여러 UseCase가 공통으로 쓰며 사용이 잦은 조회 같은 기능을 모음
+- **Support**: `UseCase`로 넣기엔 흐름이 적지만 조회처럼 자주 쓰는 기능을 모아 Facade에 호출되게 함
 
 ```mermaid
 flowchart LR
