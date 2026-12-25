@@ -237,5 +237,4 @@ public List<PostDto> getItems() {
 }
 ```
 
-그래서 지연 로딩 필드가 있기 때문에 컨트롤러에서 `@Transactional(readOnly = true)`를 통해 DTO 변환까지 트랜잭션을 늘리는 방안을 적용했습니다.<br/>
-`Facade`의 `@Transactional`은 기본 전파 속성(`REQUIRED`)이라, 컨트롤러에서 연 트랜잭션에 합쳐지게 되므로 컨트롤러에서 신경 쓰지 않아도 됩니다.
+그래서 지연 로딩 필드가 있는 경우 컨트롤러에서 `@Transactional(readOnly = true)`를 통해 DTO 변환까지 트랜잭션을 확장하게 했죠 또 `Facade`의 `@Transactional`은 기본 전파 속성(`REQUIRED`)이라, 컨트롤러에서 연 트랜잭션에 합쳐지게 되므로 추가 체크 포인트도 발생하지 않습니다.
