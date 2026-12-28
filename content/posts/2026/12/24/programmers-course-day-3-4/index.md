@@ -4,7 +4,7 @@ date: 2026-12-24T11:32:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
 tags: [ "백엔드", "과정 로그" ]
-draft: true
+draft: false
 description: "프로그래머스 백엔드 단기심화 3~4일차 결제 시스템 구성 정리"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷", "토스페이먼츠", "주문 결제", "정산"]
 author: "DSeung001"
