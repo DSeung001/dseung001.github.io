@@ -5,10 +5,10 @@ categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
 tags: [ "백엔드", "과정 로그" ]
 draft: true
-description: "프로그래머스 백엔드 단기심화 3~4일차 정리. Cash 지갑과 원장, Market 컨텍스트의 장바구니와 주문 스냅샷 설계를 정리한다."
-keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷" ]
+description: "프로그래머스 백엔드 단기심화 3~4일차 결제 시스템 구성 정리"
+keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷", "토스페이먼츠", "주문 결제", "정산"]
 author: "DSeung001"
-lastmod: 2026-12-28T17:35:00+09:00
+lastmod: 2026-12-28T17:40:00+09:00
 ---
 
 ## 3일차
@@ -155,7 +155,7 @@ flowchart TB
 
 ### Post를 상품으로 가져오기
 `Market`에서 팔 상품은 `Post`의 글을 바탕으로 합니다. (상품이 글인 서비스)<br/>
-`Market`이 `Post` 엔티티나 리포지토리에 직접 접근하면 그건 컨텍스트 경계가 무너뜨리므로 [2일차 글](../../22/programmers-course-start/#양방향-통신)에서 다룬 방식처럼 `PostApiClient`로 `/api/v1/post/posts`를 호출해 글 목록을 받아 오도록 합니다.
+`Market`이 `Post` 엔티티나 리포지토리에 직접 접근하면 그건 컨텍스트 경계를 무너뜨리므로 [2일차 글](../../22/programmers-course-start/#양방향-통신)에서 다룬 방식처럼 `PostApiClient`로 `/api/v1/post/posts`를 호출해 글 목록을 받아 오도록 합니다.
 
 ```mermaid
 flowchart LR
@@ -264,6 +264,26 @@ flowchart LR
 - 결제는 한 트랜잭션 단위로 묶이지 않았기 때문에 실패 시 **보상 처리**가 중요한 구조입니다.
 - 현재는 실패 시 `cancelRequestPayment()` 함수로 `requestPaymentDate`를 `null`로 되돌려 다시 결제할 수 있게 합니다. 이미 충전된 PG 금액은 구매자 지갑에 남습니다.
 
+### 준영속 주문과 지연 로딩
+토스페이먼츠 승인 API를 붙이다가 [3일차에 정리한 OSIV 문제](#스프링에서-걸린-지점)인 준영속성 문제가 발생했습니다.<br/>
+`Controller`가 주문을 조회한 뒤 취소 여부나 결제 진행 여부, 잔액 등의 검사 로직을 돌리는데 이 조회가 `Facade` 영역에서 트랜잭션이 종료돼 컨트롤러에서 참조하던 주문의 값이 준영속 상태가 되었죠.<br/>
+※ **준영속**: 영속성 컨텍스트에서 분리된 상태로 객체는 있지만 지연 로딩과 변경 감지는 동작하지 않음
+
+문제였던 로직은 결제 요청 이벤트를 만들 때 `order.toDto()`로 주문을 `DTO`로 변환하는 과정에서 `buyer.getNickname()`을 읽는데 이 값이 준영속 상태에서 닉네임을 읽으면 `LazyInitializationException`이 발생하게 됩니다. 또 통과된다 해도 변경 감지가 없어 이 값은 DB에 저장도 안 되죠.
+
+그래서 Facade 안에서 ID로 다시 조회해 영속화를 가져오는 `requestPayment()`를 호출하도록 바꿨습니다.
+
+```java
+@Transactional
+public void requestPayment(Order order, long pgPaymentAmount) {
+    // 주문데이터 재참조
+    marketSupport.findOrderById(order.getId()).get().requestPayment(pgPaymentAmount);
+}
+```
+
+3일차에는 컨트롤러에 `@Transactional(readOnly = true)`를 걸어 DTO 변환까지 트랜잭션을 늘렸지만<br/>
+이번에는 결제 요청이 쓰기 작업같이 위험이 큰 작업이므로 조회 트랜잭션을 컨트롤러까지 연장하기보다 결제 요청 트랜잭션 안에서 주문을 다시 조회하는 쪽을 택했습니다.
+
 ### 홀딩 지갑
 토스페이먼츠 승인 이후에는 판매자에게 바로 지급하지 않고 홀딩 지갑에서 임시 보관을 처리합니다.<br/>
 
@@ -278,7 +298,7 @@ flowchart LR
 | 2 | 구매자 | `debit(salePrice)` | `사용__주문결제` |
 | 3 | 홀딩 | `credit(salePrice)` | `임시보관__주문결제` |
 
-PG로 받은 돈을 홀딩 지갑에 보관해 둔 뒤, 다음 정산 작업을 통해 판매자에게 지급합니다.<br/>
+결제된 주문 금액을 홀딩 지갑에 보관해 둔 뒤, 다음 정산 작업을 통해 판매자에게 지급합니다.<br/>
 이런 형태가 가지는 장점은 다음과 같죠.
 - 정산 작업을 통해 쌓인 `CashLog`가 적합한지 검증한 뒤 결과를 반영하거나 원인을 추적하기 용이합니다.
 - 정산 전까지 홀딩 지갑에 돈을 보관함으로써 문제 상황 발생 시 지급 전에 대응할 수 있습니다.
@@ -294,5 +314,6 @@ flowchart LR
   modified["MemberModifiedEvent"] --> sync
   sync -->|"신규 회원일 때만 <br/>PayoutMemberCreatedEvent 발행"| payout["Payout: createPayout()"]
 ```
+
 스프링 배치 처리 완료 후 다시 정산서를 만들어서 1개임을 유지하는 구조로 될 것 같군요.<br/>
 아직 작업을 하지 않았지만 배치 작업 시 정산서에 연결된 아이템들을 비교해서 정산서에 최종 금액을 검증하고 예치금 부분과 캐시로그로 이차 검증하는 검증하는 구조가 되지 않을까 봅니다.
