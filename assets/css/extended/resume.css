@@ -115,6 +115,11 @@
     background: var(--entry);
 }
 
+iframe.resume-doc__frame,
+iframe.resume-pdf-dialog__frame {
+    border: 1px solid var(--border);
+}
+
 .resume-doc__frame p {
     margin: 0;
     padding: 1rem;
