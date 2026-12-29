@@ -1,5 +1,5 @@
 ---
-title: "[프로그래머스 단기 심화] 과정 시작 OT ~ 2일차"
+title: "[프로그래머스 단기 심화] OT ~ 2일차(DDD)"
 date: 2026-12-22T21:22:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
@@ -8,7 +8,8 @@ draft: false
 description: "프로그래머스 백엔드 단기심화 레츠고"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화" ]
 author: "DSeung001"
-lastmod: 2026-12-24T09:07:00+09:00
+lastmod: 2026-12-29T09:09:00+09:00
+aliases: [ "/posts/2026/12/22/programmers-course-start/" ]
 ---
 
 ## 배경

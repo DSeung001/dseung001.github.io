@@ -1,5 +1,5 @@
 ---
-title: "[프로그래머스 단기 심화] 3~4일차"
+title: "[프로그래머스 단기 심화] 3~4일차(DDD)"
 date: 2026-12-24T11:32:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
@@ -8,7 +8,7 @@ draft: false
 description: "프로그래머스 백엔드 단기심화 3~4일차 결제 시스템 구성 정리"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "Market", "장바구니", "주문 스냅샷", "토스페이먼츠", "주문 결제", "정산"]
 author: "DSeung001"
-lastmod: 2026-12-28T17:59:00+09:00
+lastmod: 2026-12-29T09:09:00+09:00
 ---
 
 ## 3일차
@@ -155,7 +155,7 @@ flowchart TB
 
 ### Post를 상품으로 가져오기
 `Market`에서 팔 상품은 `Post`의 글을 바탕으로 합니다. (상품이 글인 서비스)<br/>
-`Market`이 `Post` 엔티티나 리포지토리에 직접 접근하면 그건 컨텍스트 경계를 무너뜨리므로 [2일차 글](../../22/programmers-course-start/#양방향-통신)에서 다룬 방식처럼 `PostApiClient`로 `/api/v1/post/posts`를 호출해 글 목록을 받아 오도록 합니다.
+`Market`이 `Post` 엔티티나 리포지토리에 직접 접근하면 그건 컨텍스트 경계를 무너뜨리므로 [2일차 글](../../22/programmers-course-ot-day-2/#양방향-통신)에서 다룬 방식처럼 `PostApiClient`로 `/api/v1/post/posts`를 호출해 글 목록을 받아 오도록 합니다.
 
 ```mermaid
 flowchart LR
