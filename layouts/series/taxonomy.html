@@ -36,7 +36,12 @@
   {{- end -}}
   <a class="series-card" href="{{ $termPage.Permalink }}">
     <div class="series-card__header">
-      <span class="series-card__count">{{ $total }}편</span>
+      <span class="series-card__meta">
+        <span class="series-card__count">{{ $total }}편</span>
+        {{- if and (gt $total 0) ($termPage.Param "ShowPageViews" | default site.Params.ShowPageViews | default false) site.Params.seo.goatcounter }}
+        <span class="series-card__views" data-series-views="{{ partial "page_views_paths.html" $pages | jsonify }}" hidden>조회수 <span data-series-views-value>…</span></span>
+        {{- end }}
+      </span>
       {{- if $first }}
       {{- $start := $first.Date | time.Format "2006.01.02" -}}
       {{- $end := $last.Date | time.Format "2006.01.02" }}
@@ -50,5 +55,6 @@
   </a>
   {{- end }}
 </section>
+{{- partial "series_page_views.html" . -}}
 
 {{- end }}

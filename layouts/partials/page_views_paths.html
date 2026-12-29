@@ -1,0 +1,24 @@
+{{- /* 페이지 목록을 받아 조회수를 합산할 경로 목록을 돌려준다. 현재 주소와 aliases의 이전 주소를 함께 담는다. */ -}}
+{{- $paths := slice -}}
+{{- $seen := slice -}}
+{{- $base := strings.TrimSuffix "/" site.Home.RelPermalink -}}
+{{- range . -}}
+  {{- $current := .RelPermalink -}}
+  {{- $candidates := slice $current -}}
+  {{- range .Aliases -}}
+    {{- if hasPrefix . "/" -}}
+      {{- $candidates = $candidates | append (printf "%s%s" $base .) -}}
+    {{- else -}}
+      {{- $candidates = $candidates | append (path.Join (path.Dir (strings.TrimSuffix "/" $current)) .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $candidates -}}
+    {{- /* GoatCounter는 앞뒤 슬래시만 다른 경로를 같은 경로로 조회하므로 한 번만 센다. */ -}}
+    {{- $key := printf "/%s" (strings.Trim . "/") -}}
+    {{- if not (in $seen $key) -}}
+      {{- $seen = $seen | append $key -}}
+      {{- $paths = $paths | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $paths -}}

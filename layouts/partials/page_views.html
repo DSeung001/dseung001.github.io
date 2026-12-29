@@ -18,6 +18,32 @@
     wrap.hidden = false;
   }
 
+  {{- $paths := partial "page_views_paths.html" (slice .) }}
+  {{- if gt (len $paths) 1 }}
+  // 주소를 바꾼 글은 이전 주소의 조회수까지 합산한다.
+  var base = "https://{{ site.Params.seo.goatcounter }}.goatcounter.com/counter/";
+  Promise.all({{ $paths }}.map(function (path) {
+    return fetch(base + encodeURIComponent(path) + ".json").then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("status " + res.status);
+      return res.json().then(function (data) {
+        var digits = String((data && data.count) || "").replace(/[^\d]/g, "");
+        if (!digits) throw new Error("invalid count");
+        return parseInt(digits, 10);
+      });
+    });
+  }))
+    .then(function (counts) {
+      var found = counts.filter(function (count) { return count !== null; });
+      if (!found.length) {
+        hidePageViews();
+        return;
+      }
+      var total = found.reduce(function (sum, count) { return sum + count; }, 0);
+      showPageViews(total.toLocaleString("ko-KR"));
+    })
+    .catch(hidePageViews);
+  {{- else }}
   var path = "{{ .RelPermalink }}";
   var r = new XMLHttpRequest();
   r.addEventListener("load", function () {
@@ -40,6 +66,7 @@
       ".json"
   );
   r.send();
+  {{- end }}
 })();
 </script>
 {{- end -}}

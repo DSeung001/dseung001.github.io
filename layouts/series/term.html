@@ -35,9 +35,9 @@
       <dd>{{ $total }}</dd>
     </div>
     {{- if and (gt $total 0) (.Param "ShowPageViews" | default site.Params.ShowPageViews | default false) site.Params.seo.goatcounter }}
-    <div id="series-views-wrap" hidden>
+    <div data-series-views="{{ partial "page_views_paths.html" .RegularPages | jsonify }}" hidden>
       <dt>조회수</dt>
-      <dd id="series-views-value">…</dd>
+      <dd data-series-views-value>…</dd>
     </div>
     {{- end }}
     {{- with $first }}

@@ -269,6 +269,7 @@ html.cursor-follower-off #cursor-ink-trail {
 
 .series-card__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -280,6 +281,19 @@ html.cursor-follower-off #cursor-ink-trail {
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+}
+
+.series-card__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.series-card__views {
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .series-card__count {

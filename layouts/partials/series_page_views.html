@@ -1,26 +1,14 @@
+{{- /* data-series-views에 담긴 경로들의 조회수를 합산한다. 페이지마다 한 번만 넣는다. */ -}}
 {{- if and site.Params.seo.goatcounter (hugo.IsProduction | or (eq site.Params.env "production")) -}}
-{{- $paths := slice -}}
-{{- range .RegularPages -}}
-{{- $paths = $paths | append .RelPermalink -}}
-{{- end -}}
-{{- if gt (len $paths) 0 -}}
 <script>
 (function () {
-  var wrap = document.getElementById("series-views-wrap");
-  var el = document.getElementById("series-views-value");
-  if (!wrap || !el) return;
+  var wraps = document.querySelectorAll("[data-series-views]");
+  if (!wraps.length) return;
 
-  var paths = {{ $paths | jsonify | safeJS }};
-  if (!paths || !paths.length) {
-    wrap.remove();
-    return;
-  }
-
-  wrap.hidden = false;
-
-  function hideSeriesViews() {
-    wrap.remove();
-  }
+  var base = "https://{{ site.Params.seo.goatcounter }}.goatcounter.com/counter/";
+  var maxConcurrent = 6;
+  var queue = [];
+  var active = 0;
 
   function parseCount(raw) {
     if (raw === null || raw === undefined) return null;
@@ -29,8 +17,6 @@
     var parsed = parseInt(digits, 10);
     return isNaN(parsed) ? null : parsed;
   }
-
-  var base = "https://{{ site.Params.seo.goatcounter }}.goatcounter.com/counter/";
 
   function fetchCount(path) {
     return fetch(base + encodeURIComponent(path) + ".json").then(function (res) {
@@ -44,16 +30,62 @@
     });
   }
 
-  Promise.all(paths.map(fetchCount))
-    .then(function (counts) {
-      var total = 0;
-      for (var i = 0; i < counts.length; i++) {
-        total += counts[i];
-      }
-      el.textContent = total.toLocaleString("ko-KR");
-    })
-    .catch(hideSeriesViews);
+  function runNext() {
+    while (active < maxConcurrent && queue.length) {
+      active++;
+      queue.shift()().then(done, done);
+    }
+  }
+
+  function done() {
+    active--;
+    runNext();
+  }
+
+  function getCount(path, group) {
+    return new Promise(function (resolve, reject) {
+      queue.push(function () {
+        if (group.failed) {
+          reject(new Error("skipped"));
+          return Promise.resolve();
+        }
+        return fetchCount(path).then(resolve, function (err) {
+          group.failed = true;
+          reject(err);
+        });
+      });
+      runNext();
+    });
+  }
+
+  Array.prototype.forEach.call(wraps, function (wrap) {
+    var el = wrap.querySelector("[data-series-views-value]");
+    var paths;
+    try {
+      paths = JSON.parse(wrap.getAttribute("data-series-views"));
+    } catch (e) {
+      paths = null;
+    }
+    if (!el || !paths || !paths.length) {
+      wrap.remove();
+      return;
+    }
+
+    var group = { failed: false };
+    wrap.hidden = false;
+
+    Promise.all(paths.map(function (path) { return getCount(path, group); }))
+      .then(function (counts) {
+        var total = 0;
+        for (var i = 0; i < counts.length; i++) {
+          total += counts[i];
+        }
+        el.textContent = total.toLocaleString("ko-KR");
+      })
+      .catch(function () {
+        wrap.remove();
+      });
+  });
 })();
 </script>
-{{- end -}}
 {{- end -}}
