@@ -1,15 +1,15 @@
 ---
-title: "[대규모 시스템 설계 기초] 안정 해시 설계"
+title: "[대규모 시스템 설계 기초] 안정 해시와 키-값 저장소 설계"
 date: 2026-12-30T22:23:00+09:00
 categories: [ "System Design" ]
 series: [ "large-scale-system-design" ]
-tags: [ "안정 해시", "해시 링", "가상 노드", "Consistent Hashing" ]
+tags: [ "안정 해시", "해시 링", "가상 노드", "키-값 저장소", "Consistent Hashing", "Key-Value Store" ]
 draft: true
-description: "대규모 시스템 설계 기초 5장 안정 해시 설계를 정리하는 글입니다."
-keywords: [ "안정 해시", "Consistent Hashing", "해시 링", "가상 노드", "대규모 시스템 설계" ]
+description: "대규모 시스템 설계 기초 5장 안정 해시 설계와 6장 키-값 저장소 설계를 정리해보죠."
+keywords: [ "안정 해시", "Consistent Hashing", "해시 링", "가상 노드", "키-값 저장소", "Key-Value Store", "CAP 정리", "대규모 시스템 설계" ]
 author: "DSeung001"
-lastmod: 2026-12-30T22:23:00+09:00
-aliases: [ "/posts/2026/12/28/consistent-hashing-design/" ]
+lastmod: 2026-12-30T22:26:00+09:00
+aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/consistent-hashing-design/" ]
 ---
 
 ## 해시 키 재배치 문제
@@ -139,3 +139,4 @@ aliases: [ "/posts/2026/12/28/consistent-hashing-design/" ]
 100~200개를 두면 표준 편차가 평균의 5%에서 10% 사이로 줍니다, 물론 별도의 저장 공간이 더 필요하죠.<br/>
 ※ **표준 편차**: 값들이 평균에서 얼마나 퍼져 있는지를 보는 척도
 
+## 키-값 저장소
