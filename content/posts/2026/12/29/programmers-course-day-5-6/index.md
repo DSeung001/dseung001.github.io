@@ -8,7 +8,7 @@ draft: true
 description: "프로그래머스 백엔드 단기심화 5~6일차 DDD 마무리, 카프카 비동기 메시징, 쿠버네티스 정리"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "DDD", "카프카", "비동기 메시징", "쿠버네티스" ]
 author: "DSeung001"
-lastmod: 2026-12-30T17:40:00+09:00
+lastmod: 2026-12-30T18:59:00+09:00
 aliases: [ "/posts/2026/12/29/programmers-course-day-5/" ]
 ---
 
@@ -106,3 +106,106 @@ flowchart BT
 수업 중의 주의점으로
 - 서로 다른 일을 하는 리스너의 그룹 ID를 같게 두면 별도 오류 없이 한쪽만 이벤트를 받으니 주의가 필요합니다.
 - 같은 그룹 안에서는 파티션마다 컨슈머 하나만 동작하므로 동시에 일하는 컨슈머는 최대 파티션 수만큼입니다.
+
+## 6일차 쿠버네티스
+6일차는 쿠버네티스의 흐름을 보았스니다.<br/>
+쿠버네티스는 단순한 서버의 수평 확장을 넘어 <u>**무중단 배포, 장애 복구, MSA 확장**</u>을 관리하는 데 비용이 커질 때 도입하기 좋은 솔루션입니다. 그래서 무조건 적용이 아닌 필요한 이유가 확실할 때 적용해야하죠.
+
+제가 수강중인 **단기 부트캠프**는 이런 상황을 가정해두고 **쇼핑몰** 플랫폼을 개발하며 **학습**이 목표입니다.
+
+수업의 흐름은 작은 개념부터 큰 개념으로 나아갔죠.
+
+> **Pod**: Pod는 컨테이너를 담는 최소 실행 단위 
+
+`Deployment`는 `ReplicaSet`을 통해 원하는 `Pod` 개수를 유지해 가용성을 담당합니다.<br/>
+`replicas` 옵션을 바꾸면 같은 방식으로 `Pod`를 늘리거나 줄여 스케일링이 가능하며 이미지를 바꾸면 새 `ReplicaSet`으로 점진 교체하고, 실패하면 이전 상태로 롤백이 가능해서 유연하게 관리하기 좋죠.
+
+   ```mermaid
+   flowchart TB
+     deploy["Deployment<br/>원하는 상태 선언"] --> rs["ReplicaSet<br/>Pod 개수 유지"]
+     rs --> pod1["Pod"]
+     rs --> pod2["Pod"]
+     rs --> pod3["Pod"]
+   ```
+
+`Service`는 애플리케이션의 진입점이나 가상 IP를 통해 여러 `Pod`로 트래픽 분산합니다.
+
+   ```mermaid
+   flowchart LR
+     client["요청"] --> svc["Service<br/>가상 IP"]
+     svc --> pod1["Pod"]
+     svc --> pod2["Pod"]
+     svc --> pod3["Pod"]
+   ```
+
+서비스의 타입은 접근 범위에 따라 `ClusterIP`, `NodePort`, `LoadBalancer`를 설정할 수 있습니다.
+
+<div class="full-width-table">
+
+| 타입 | 접근 | 노출 방식 | 용도 |
+|---|---|---|---|
+| `ClusterIP` | 클러스터 내부만 | 클러스터 안 고정 IP | DB, 백엔드 |
+| `NodePort` | 내부와 외부 | 모든 노드의 `30000–32767` 포트 | 개발과 테스트 |
+| `LoadBalancer` | 내부와 외부 | 외부 로드밸런서와 공인 IP | 프로덕션 |
+
+</div>
+
+> **YAML**: 명령어가 아닌 명세서를 통한 스택 정의
+
+쿠버네티스 환경에서 명령어를 통해 만드는 게 아닌 `YAML` 파일을 통해 공유 가능하고 유지보수 용이하게 관리하는 방법으로  여기에는이미지, 포트, 리소스, request/limit, 라벨 등이 포함되됩니다. 또 `YAML`을 지우면 관련 리소스 삭제되니 주의가 필요하죠.
+
+> **멀티 컨테이너 Pod**: 로그 Pod 결합
+보통은 컨테이너와 Pod는 1대1 대응하게 구상하는데 필요시 다음 패턴을 적용해 멀티 컨테이너로 구상할 수 있습니다.
+- **Sidecar**: 메인 컨테이너를 보조하며, 수업에서는 로그를 읽는 컨테이너를 같은 Pod에 같이 띄움
+- **Ambassador**: 외부 서비스와의 통신을 메인 앱에서 분리해 대신 맡김
+- **Adapter**: 메인 앱의 출력을 다른 형식으로 변환함
+
+> **ConfigMap / Secret**
+
+`ConfigMap`: DB 주소, 포트, 환경 변수처럼 공개돼도 되는 설정을 코드와 분리할 때 사용하며 환경변수로 넣거나 `/etc/config`에 파일로 `Pod`에 넣을 수 있습니다. 마운트 방식은 업데이트하려면 Pod를 지우고 다시 만들어야 하죠.<br/>
+`Secret`: 비밀번호, API 키처럼 민감한 값을 담는다. 저장은 Base64되며 암호화와는 별도로 앱 계층에서 적용해야합니다. `ConfigMap`처럼 환경변수 또는 파일 마운트로 주입이 가능하죠.
+
+> **PV / PVC**
+`Pod`는 종료시 데이터가 사라지므로 별도의 디스크로 데이터를 공유합니다. 도카의 볼륨같은 개념이죠.<br/>
+- **PV**: 클러스터의 실제 데이터 저장소
+- **PVC**: `PV`에서 저장공간 할당받아 실제 `Pod`와 연결 (네트워크 정보를 의존시키지 않고 스토리지와 Pod를 분리하기 위함)
+- **Bound**: 요청에 맞는 PV가 연결됨
+
+```mermaid
+flowchart LR
+  pod["Pod"] -->|"마운트"| pvc["PVC<br/>저장 공간 요청"]
+  pvc -->|"Bound"| pv["PV<br/>실제 디스크"]
+```
+
+> **demo-app 종합 배포**
+최종적으로 이 형태로 시스템 구조를 만들어봤습니다.
+
+```mermaid
+flowchart LR
+  user["외부 사용자"] --> feSvc
+  subgraph ns ["Namespace: demo-app"]
+    direction LR
+    subgraph frontend ["Frontend Layer"]
+      direction TB
+      feSvc["frontend-service<br/>LoadBalancer :80"]
+      feDeploy["Frontend Deployment<br/>replicas: 2"]
+      fePod1["Pod 1"]
+      fePod2["Pod 2"]
+      feSvc --> feDeploy
+      feDeploy --> fePod1
+      feDeploy --> fePod2
+    end
+    subgraph backend ["Backend Layer"]
+      direction TB
+      beSvc["backend-service<br/>ClusterIP :8080"]
+      beDeploy["Backend Deployment<br/>replicas: 2"]
+      bePod1["Pod 1"]
+      bePod2["Pod 2"]
+      beSvc --> beDeploy
+      beDeploy --> bePod1
+      beDeploy --> bePod2
+    end
+    fePod1 --> beSvc
+    fePod2 --> beSvc
+  end
+```
