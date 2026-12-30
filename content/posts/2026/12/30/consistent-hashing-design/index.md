@@ -1,6 +1,6 @@
 ---
 title: "[대규모 시스템 설계 기초] 안정 해시 설계"
-date: 2026-12-28T20:34:00+09:00
+date: 2026-12-30T22:23:00+09:00
 categories: [ "System Design" ]
 series: [ "large-scale-system-design" ]
 tags: [ "안정 해시", "해시 링", "가상 노드", "Consistent Hashing" ]
@@ -8,7 +8,8 @@ draft: true
 description: "대규모 시스템 설계 기초 5장 안정 해시 설계를 정리하는 글입니다."
 keywords: [ "안정 해시", "Consistent Hashing", "해시 링", "가상 노드", "대규모 시스템 설계" ]
 author: "DSeung001"
-lastmod: 2026-12-28T23:16:00+09:00
+lastmod: 2026-12-30T22:23:00+09:00
+aliases: [ "/posts/2026/12/28/consistent-hashing-design/" ]
 ---
 
 ## 해시 키 재배치 문제
