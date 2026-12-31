@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 410" role="img" aria-labelledby="vnode-ring-title vnode-ring-desc">
+  <title id="vnode-ring-title">가상 노드를 많이 올린 해시 링에서 k0이 서버 0으로 가는 그림</title>
+  <desc id="vnode-ring-desc">서버 0과 서버 1의 가상 노드가 링 위에 여러 개 번갈아 놓여 있다. k0에서 시계 방향으로 처음 만나는 가상 노드는 서버 0의 가상 노드이므로 k0은 서버 0에 저장된다.</desc>
+  <circle class="hash-ring__disk" cx="230" cy="210" r="140"/>
+  <circle class="hash-ring__track" cx="230" cy="210" r="140"/>
+  <path class="hash-ring__arrow" d="M351.4 298.2 A150 150 0 0 1 339.7 312.3" marker-end="url(#vnode-ring-arrow)"/>
+  <defs>
+    <marker id="vnode-ring-arrow" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto">
+      <path d="M0.4 0.5 L4.6 2.5 L0.4 4.5 Z" class="hash-ring__arrow-head"/>
+    </marker>
+  </defs>
+  <rect class="hash-ring__server" x="224" y="64" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="277.6" y="74.7" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="323" y="105" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="353.3" y="150.4" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="364" y="204" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="353.3" y="257.6" width="12" height="12" rx="2"/>
+  <circle class="hash-ring__key" cx="346.1" cy="288.3" r="5"/>
+  <text class="hash-ring__key-label" x="368" y="286" text-anchor="start" font-size="13">k0</text>
+  <rect class="hash-ring__server" x="323" y="303" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="277.6" y="333.3" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="224" y="344" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="170.4" y="333.3" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="125" y="303" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="94.7" y="257.6" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="84" y="204" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="94.7" y="150.4" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server" x="125" y="105" width="12" height="12" rx="2"/>
+  <rect class="hash-ring__server-b" x="170.4" y="74.7" width="12" height="12" rx="2"/>
+</svg>

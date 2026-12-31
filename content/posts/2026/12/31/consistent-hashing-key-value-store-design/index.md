@@ -8,7 +8,7 @@ draft: true
 description: "대규모 시스템 설계 기초 5장 안정 해시 설계와 6장 키-값 저장소 설계를 정리해보죠."
 keywords: [ "안정 해시", "Consistent Hashing", "해시 링", "가상 노드", "키-값 저장소", "Key-Value Store", "CAP 정리", "대규모 시스템 설계" ]
 author: "DSeung001"
-lastmod: 2026-12-31T00:00:00+09:00
+lastmod: 2026-12-31T19:59:36+09:00
 aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/consistent-hashing-design/", "/posts/2026/12/30/consistent-hashing-key-value-store-design/" ]
 ---
 
@@ -48,35 +48,7 @@ aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/co
   <li><span class="hash-ring__swatch hash-ring__swatch--server"></span>서버</li>
   <li><span class="hash-ring__swatch hash-ring__swatch--key"></span>키</li>
 </ul>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 410" role="img" aria-labelledby="hash-ring-title hash-ring-desc">
-  <title id="hash-ring-title">해시 링에서 키와 서버를 시계 방향으로 배치한 그림</title>
-  <desc id="hash-ring-desc">원 위에 키는 원, 서버는 네모로 표시했다. key0, 서버 0, key1, 서버 1, key2, 서버 2, key3, 서버 3이 시계 방향으로 놓여 있다. key0에서 시계 방향으로 처음 만나는 서버는 서버 0이다.</desc>
-  <circle class="hash-ring__disk" cx="230" cy="210" r="140"/>
-  <circle class="hash-ring__track" cx="230" cy="210" r="140"/>
-  <path class="hash-ring__arrow" d="M240.5 60.4 A150 150 0 0 1 281.3 69" marker-end="url(#hash-ring-arrow)"/>
-  <defs>
-    <marker id="hash-ring-arrow" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto">
-      <path d="M0.4 0.5 L4.6 2.5 L0.4 4.5 Z" class="hash-ring__arrow-head"/>
-    </marker>
-  </defs>
-  <text class="hash-ring__hint" x="230" y="24" text-anchor="middle" font-size="13">시계 방향</text>
-  <circle class="hash-ring__key" cx="283.6" cy="80.7" r="6"/>
-  <text class="hash-ring__key-label" x="298.1" y="49.5" text-anchor="start" font-size="14">key0</text>
-  <rect class="hash-ring__server" x="350.3" y="147.4" width="18" height="18" rx="3"/>
-  <text class="hash-ring__server-label" x="394.5" y="146.9" text-anchor="start" font-size="14">서버 0</text>
-  <circle class="hash-ring__key" cx="359.3" cy="263.6" r="6"/>
-  <text class="hash-ring__key-label" x="394.5" y="283.1" text-anchor="start" font-size="14">key1</text>
-  <rect class="hash-ring__server" x="274.6" y="330.3" width="18" height="18" rx="3"/>
-  <text class="hash-ring__server-label" x="298.1" y="392.5" text-anchor="middle" font-size="14">서버 1</text>
-  <circle class="hash-ring__key" cx="176.4" cy="339.3" r="6"/>
-  <text class="hash-ring__key-label" x="161.9" y="392.5" text-anchor="middle" font-size="14">key2</text>
-  <rect class="hash-ring__server" x="91.7" y="254.6" width="18" height="18" rx="3"/>
-  <text class="hash-ring__server-label" x="65.5" y="283.1" text-anchor="end" font-size="14">서버 2</text>
-  <circle class="hash-ring__key" cx="100.7" cy="156.4" r="6"/>
-  <text class="hash-ring__key-label" x="65.5" y="146.9" text-anchor="end" font-size="14">key3</text>
-  <rect class="hash-ring__server" x="167.4" y="71.7" width="18" height="18" rx="3"/>
-  <text class="hash-ring__server-label" x="161.9" y="49.5" text-anchor="end" font-size="14">서버 3</text>
-</svg>
+{{< inline-svg src="./image/hash-ring-clockwise-lookup.svg" >}}
 </div>
 <figcaption>key0은 시계 방향 첫 서버인 서버 0에 저장</figcaption>
 </figure>
@@ -101,36 +73,7 @@ aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/co
   <li><span class="hash-ring__swatch hash-ring__swatch--server-b"></span>서버 1의 가상 노드</li>
   <li><span class="hash-ring__swatch hash-ring__swatch--key"></span>키</li>
 </ul>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 410" role="img" aria-labelledby="vnode-ring-title vnode-ring-desc">
-  <title id="vnode-ring-title">가상 노드를 많이 올린 해시 링에서 k0이 서버 0으로 가는 그림</title>
-  <desc id="vnode-ring-desc">서버 0과 서버 1의 가상 노드가 링 위에 여러 개 번갈아 놓여 있다. k0에서 시계 방향으로 처음 만나는 가상 노드는 서버 0의 가상 노드이므로 k0은 서버 0에 저장된다.</desc>
-  <circle class="hash-ring__disk" cx="230" cy="210" r="140"/>
-  <circle class="hash-ring__track" cx="230" cy="210" r="140"/>
-  <path class="hash-ring__arrow" d="M351.4 298.2 A150 150 0 0 1 339.7 312.3" marker-end="url(#vnode-ring-arrow)"/>
-  <defs>
-    <marker id="vnode-ring-arrow" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto">
-      <path d="M0.4 0.5 L4.6 2.5 L0.4 4.5 Z" class="hash-ring__arrow-head"/>
-    </marker>
-  </defs>
-  <rect class="hash-ring__server" x="224" y="64" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="277.6" y="74.7" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="323" y="105" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="353.3" y="150.4" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="364" y="204" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="353.3" y="257.6" width="12" height="12" rx="2"/>
-  <circle class="hash-ring__key" cx="346.1" cy="288.3" r="5"/>
-  <text class="hash-ring__key-label" x="368" y="286" text-anchor="start" font-size="13">k0</text>
-  <rect class="hash-ring__server" x="323" y="303" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="277.6" y="333.3" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="224" y="344" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="170.4" y="333.3" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="125" y="303" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="94.7" y="257.6" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="84" y="204" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="94.7" y="150.4" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server" x="125" y="105" width="12" height="12" rx="2"/>
-  <rect class="hash-ring__server-b" x="170.4" y="74.7" width="12" height="12" rx="2"/>
-</svg>
+{{< inline-svg src="./image/vnode-ring-key-assignment.svg" >}}
 </div>
 <figcaption>k0은 시계 방향 첫 가상 노드를 따라 서버 0에 저장</figcaption>
 </figure>
@@ -181,15 +124,12 @@ aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/co
 - **일관성**을 우선하면 분할 문제 발생 시 복구를 기다리거나 실패로 응답합니다. 계산이 중요한 은행 잔고로 예시를 들 수 있겠네요.
 - **가용성**을 우선하면 서버가 가진 다른 응답을 반환하고 나중에 정합성을 맞춥니다. 장바구니가 이에 가깝습니다.
 
-아래부터 재체크
-
----
 
 ### 데이터 파티션
-데이터가 한 저장 서버에 다 들어가지 않으면 여러 서버에 나눠 저장해야 합니다.<br/>
-이때 키를 어느 서버에 둘지 정하는 방법이 앞에서 정리한 [안정 해시](#안정-해시)입니다.<br/>
-서버마다 맡는 범위를 맞추려면 [가상 노드](#추가-문제와-가상-노드)를 씁니다.
+데이터가 한 저장 서버에 다 들어가지 않으면 여러 서버에 나눠 저장하는데 이를 데이터 파티션이라 합니다.<br/>
+저장할 때 어느 서버에 저장할지 정하는 방법이 앞에서 정리한 [안정 해시](#안정-해시)죠.
 
+서버마다 맡는 데이터 배분을 맞출 때 [가상 노드](#추가-문제와-가상-노드)를 씁니다.<br/>
 흐름은 아래와 같습니다.
 
 ```mermaid
@@ -198,9 +138,6 @@ flowchart LR
   hashNode --> ringNode[해시 링에 배치]
   ringNode --> serverNode[시계 방향 첫 저장 서버]
 ```
-
-나머지 연산으로 나누면 서버 수가 바뀔 때 대부분의 키가 재배치됩니다.<br/>
-안정 해시를 쓰면 빠진 서버가 맡던 키만 시계 방향의 다음 서버가 이어받습니다.
 
 ### 데이터 다중화
 한 서버에만 두면 그 서버가 죽는 순간 데이터를 잃거나 읽을 수 없습니다.<br/>

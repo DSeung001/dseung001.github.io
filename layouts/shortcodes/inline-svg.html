@@ -1,0 +1,8 @@
+{{- $rawSrc := .Get "src" -}}
+{{- with not $rawSrc }}{{ errorf "inline-svg: src가 필요합니다 (%s)" $.Position }}{{ end -}}
+{{- $path := strings.TrimPrefix "./" $rawSrc -}}
+{{- with or (.Page.Resources.Get $path) (resources.Get $path) -}}
+  {{- .Content | safeHTML -}}
+{{- else -}}
+  {{- errorf "inline-svg: %s 를 찾을 수 없습니다 (%s)" $path $.Position -}}
+{{- end -}}
