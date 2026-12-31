@@ -4,7 +4,7 @@ date: 2026-12-29T17:47:00+09:00
 categories: [ "Programmers" ]
 series: [ "programmers-short-term-advanced" ]
 tags: [ "백엔드", "과정 로그" ]
-draft: true
+draft: false
 description: "프로그래머스 백엔드 단기심화 5~6일차 정산 후보와 홀딩 지갑 배분, 카프카 파티션과 컨슈머 그룹, 쿠버네티스 Pod와 Service 흐름을 정리"
 keywords: [ "프로그래머스", "백엔드 단기심화", "프로그래머스 단기 심화", "DDD", "카프카", "비동기 메시징", "쿠버네티스", "정산", "홀딩 지갑" ]
 author: "DSeung001"
@@ -218,5 +218,3 @@ flowchart LR
     fePod2 --> beSvc
   end
 ```
-
-이제 사이드 프로젝트하며 배운 걸 정리하는 시간을 거치겠군요.
