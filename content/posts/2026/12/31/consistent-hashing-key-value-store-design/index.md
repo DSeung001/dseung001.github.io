@@ -8,8 +8,13 @@ draft: false
 description: "대규모 시스템 설계 기초 5장 안정 해시 설계와 6장 키-값 저장소 설계를 정리해보죠."
 keywords: [ "안정 해시", "Consistent Hashing", "해시 링", "가상 노드", "키-값 저장소", "Key-Value Store", "CAP 정리", "대규모 시스템 설계" ]
 author: "DSeung001"
-lastmod: 2027-01-02T12:11:00+09:00
+lastmod: 2027-01-02T12:55:00+09:00
 aliases: [ "/posts/2026/12/28/consistent-hashing-design/", "/posts/2026/12/30/consistent-hashing-design/", "/posts/2026/12/30/consistent-hashing-key-value-store-design/" ]
+cover:
+  image: "image/og-cover-hash-ring.png"
+  relative: true
+  hidden: true
+  alt: "해시 링에서 키와 서버를 시계 방향으로 배치한 그림"
 ---
 
 ## 해시 키 재배치 문제

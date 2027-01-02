@@ -3,10 +3,12 @@
 {{- $defaultArticleImage := site.Params.schema.defaultArticleImage | default site.Params.schema.publisherImage | default site.Params.assets.apple_touch_icon | default site.Params.assets.favicon -}}
 
 {{- with $page.Params.cover.image -}}
-  {{- if (ne $page.Params.cover.relative true) -}}
-    {{- $images = $images | append (. | absURL) -}}
-  {{- else -}}
-    {{- $images = $images | append ((path.Join $page.RelPermalink .) | absURL) -}}
+  {{- if not (strings.HasSuffix (lower .) ".svg") -}}
+    {{- if (ne $page.Params.cover.relative true) -}}
+      {{- $images = $images | append (. | absURL) -}}
+    {{- else -}}
+      {{- $images = $images | append ((path.Join $page.RelPermalink .) | absURL) -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
@@ -16,14 +18,16 @@
     {{- $rawImage = index . 0 | replaceRE `^!\[[^\]]*\]\(([^)#\s]+).*$` "$1" | strings.TrimPrefix "./" -}}
   {{- end -}}
   {{- with $rawImage -}}
-    {{- $url := urls.Parse . -}}
-    {{- if ne $url.Scheme "" -}}
-      {{- $images = $images | append . -}}
-    {{- else -}}
-      {{- with $page.Resources.GetMatch . -}}
-        {{- $images = $images | append .Permalink -}}
+    {{- if not (strings.HasSuffix (lower .) ".svg") -}}
+      {{- $url := urls.Parse . -}}
+      {{- if ne $url.Scheme "" -}}
+        {{- $images = $images | append . -}}
       {{- else -}}
-        {{- $images = $images | append ((path.Join $page.RelPermalink .) | absURL) -}}
+        {{- with $page.Resources.GetMatch . -}}
+          {{- $images = $images | append .Permalink -}}
+        {{- else -}}
+          {{- $images = $images | append ((path.Join $page.RelPermalink .) | absURL) -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -31,15 +35,17 @@
 
 {{- if not $images -}}
   {{- with partial "templates/_funcs/get-page-images" $page -}}
-    {{- range . | first 6 -}}
-      {{- $images = $images | append .Permalink -}}
+    {{- range . -}}
+      {{- if and (lt (len $images) 6) (not (strings.HasSuffix (lower .Permalink) ".svg")) -}}
+        {{- $images = $images | append .Permalink -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 
 {{- if not $images -}}
-  {{- with $page.Resources.ByType "image" -}}
-    {{- with index . 0 -}}
+  {{- range $page.Resources.ByType "image" -}}
+    {{- if and (not $images) (ne .MediaType.SubType "svg+xml") (not (strings.HasSuffix (lower .Name) ".svg")) -}}
       {{- $images = $images | append .Permalink -}}
     {{- end -}}
   {{- end -}}
